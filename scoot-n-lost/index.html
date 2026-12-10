@@ -110,7 +110,7 @@ body #hud button,body #craft{font:700 15px/1 Univers,'Univers LT Std','Univers N
 #title,#over{background:#082a66!important}#over{transition:opacity .9s}.ovl>*:not(.codebg){position:relative;z-index:1}
 #endo .ovl-link,.ovl-link{pointer-events:auto;display:inline-block;margin-top:14px;padding:9px 20px;border:2px solid #ebe7da;border-radius:8px;color:#ebe7da;background:rgba(41,19,26,.55);font:700 16px/1 Univers,'Univers LT Std','Helvetica Neue',Helvetica,Arial,sans-serif;text-decoration:none}
 
-#title,#over{background:#29131a0aa!important;gap:22px;font-family:'Courier New',Courier,'Liberation Mono',monospace!important}
+#title,#over{background:#0000aa!important;gap:22px;font-family:'Courier New',Courier,'Liberation Mono',monospace!important}
 #title .deco,#title .stage,#title .gshadow,#title .codebg,#over .deco,#over .stage,#over .gshadow,#over .codebg{display:none!important}
 #title .ttl,#over .gotxt{font:700 clamp(24px,4.6vw,46px)/1.2 'Courier New',Courier,'Liberation Mono',monospace;-webkit-text-stroke:0;text-shadow:none;transform:none;letter-spacing:0;color:#ebe7da;margin:0}
 #title .ttl i{color:#ebe7da}#title .ch,#over .ch{animation:none!important}
@@ -125,9 +125,9 @@ html,body{height:100dvh;-webkit-user-select:none;user-select:none;-webkit-touch-
 .prop[data-t="panneau"]{border:3px solid #ebe7da;background:#29131a;color:#ebe7da;font:700 15px/1 Univers,'Univers LT Std','Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:.04em;border-radius:5px}
 #inv{left:calc(12px + env(safe-area-inset-left,0px))}#mini{right:calc(12px + env(safe-area-inset-right,0px))}
 #snd{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:100002;font:700 13px/1 'Courier New',Courier,monospace;color:#ebe7da;background:rgba(41,19,26,.85);border:2px solid #ebe7da;border-radius:6px;padding:6px 10px;cursor:pointer}
-#rot{display:none;position:fixed;inset:0;z-index:300000;background:#29131a0aa;color:#ebe7da;font:700 clamp(18px,5vw,28px)/1.4 'Courier New',Courier,monospace;align-items:center;justify-content:center;text-align:center;padding:24px;flex-direction:column;gap:18px}
+#rot{display:none;position:fixed;inset:0;z-index:300000;background:#29131a;color:#ebe7da;font:700 clamp(18px,5vw,28px)/1.4 'Courier New',Courier,monospace;align-items:center;justify-content:center;text-align:center;padding:24px;flex-direction:column;gap:18px}
 #rot .ph{width:46px;height:78px;border:4px solid #ebe7da;border-radius:8px;animation:rotph 2.4s ease-in-out infinite}@keyframes rotph{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
-@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}#rot.off{display:none!important}
 @media (pointer:coarse){body #hud button{height:42px;font-size:16px;padding:8px 18px}body #hud{left:auto!important;top:auto!important;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:none;flex-direction:column;align-items:flex-end;gap:8px;position:fixed}#hud button{min-width:132px;height:48px;font-size:18px;touch-action:manipulation}}
 @media (max-height:480px){#inv .slot{width:46px;height:46px;padding:4px}#craft{padding:4px 8px;font-size:13px}#title,#over{gap:12px}}
 #endo{background:#29131a!important;gap:2vh}#endo .gotxt{color:#ebe7da;-webkit-text-stroke:0;text-shadow:none;transform:none;letter-spacing:-.02em;text-align:center;font-size:clamp(56px,15vw,210px);line-height:.92;max-width:94vw;margin:0}#endo .hint{margin-top:3vh!important;color:#ebe7da;font-size:clamp(13px,2vw,18px);margin:0;animation:none}
@@ -169,7 +169,7 @@ html,body{height:100dvh;-webkit-user-select:none;user-select:none;-webkit-touch-
   </g>
 </svg></div></div></div>
 </div></div>
-<div id="rot"><div class="ph"></div><div>Tourne ton téléphone<br>en mode paysage</div></div><button id="snd" type="button">Son : oui</button>
+<div id="rot"><div class="ph"></div><div>Tourne ton téléphone<br>en mode paysage</div><div style="font-size:.6em;opacity:.7">ou touche pour jouer quand même</div></div><script>document.getElementById("rot").addEventListener("pointerdown",function(){this.classList.add("off")})</script><button id="snd" type="button">Son : oui</button>
 <div id="hud"><span id="msg">Flèches / WASD ou touche l’écran · G zones · M son · R rejouer</span><button id="opt2">Détente</button><button id="opt">Suicide (E)</button><button id="again">Rejouer</button></div>
 <script>
 var COARSE=matchMedia('(pointer:coarse)').matches,HK=k=>'',VS=1,inRoom=false,Q={stage:'wait',stuff:false},GUN_TAKEN=false,NPCS=[],BUBS=[]; /* le fusil a été ramassé (il est dans l'inventaire) */
@@ -257,8 +257,8 @@ function buildScreen(){if(inRoom)return buildRoom();scrEls.splice(0).forEach(e=>
 /* détection de bord : écran voisin (fondu, puis arrivée du côté opposé) */
 function go(dc,dr,nx,ny){state='trans';S.tx=null;for(const k in keys)keys[k]=0;fade.style.opacity=1;
  setTimeout(()=>{cur.c+=dc;cur.r+=dr;S.x=nx;S.y=ny;buildScreen();fade.style.opacity=0;setTimeout(()=>{state='play'},260)},270)}
-function edge(dx,dy){if(S.x<=40&&dx<0&&cur.c>0)go(-1,0,W-70,S.y);else if(S.x>=W-40&&dx>0&&cur.c<COLS-1)go(1,0,70,S.y);
- else if(S.y<=110&&dy<0&&cur.r>0)go(0,-1,S.x,H-50);else if(S.y>=H-20&&dy>0&&cur.r<ROWS-1)go(0,1,S.x,130)}
+function edge(dx,dy){if(S.x<=64&&dx<-.15&&cur.c>0)go(-1,0,W-90,S.y);else if(S.x>=W-64&&dx>.15&&cur.c<COLS-1)go(1,0,90,S.y);
+ else if(S.y<=135&&dy<-.15&&cur.r>0)go(0,-1,S.x,H-70);else if(S.y>=H-44&&dy>.15&&cur.r<ROWS-1)go(0,1,S.x,150)}
 const car=mk('car');
 car.innerHTML=CAR.src?`<img src="${CAR.src}" alt="">`:`<svg viewBox="0 0 340 150"><g fill="#ebe7da" stroke="#ebe7da" stroke-width="4" stroke-dasharray="10 6" stroke-linejoin="round"><path d="M10 100V72Q10 58 26 54L88 46Q112 14 150 14H222Q252 16 270 46L318 54Q332 58 332 74V100Q332 108 322 108H18Q10 108 10 100Z"/></g><g fill="#29131a" stroke="#ebe7da" stroke-width="3"><path d="M104 46Q124 24 150 24H186V46Z"/><path d="M198 24H222Q240 26 252 46H198Z"/></g><rect x="314" y="64" width="14" height="12" fill="#ebe7da"/><rect x="12" y="64" width="10" height="12" fill="#ebe7da"/><g class="wh"><circle cx="80" cy="112" r="30" fill="#29131a" stroke="#ebe7da" stroke-width="4"/><path d="M80 92V132M60 112H100" stroke="#ebe7da" stroke-width="4"/></g><g class="wh"><circle cx="264" cy="112" r="30" fill="#29131a" stroke="#ebe7da" stroke-width="4"/><path d="M264 92V132M244 112H284" stroke="#ebe7da" stroke-width="4"/></g></svg>`;
 const carSvg=car.firstElementChild,wheels=[...car.querySelectorAll('.wh')];
@@ -272,7 +272,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowd
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 again.addEventListener('click',()=>{sfx.start();reset()});
 view.addEventListener('pointerdown',e=>{sfx.start();if(state==='talk'){nextLine();return}if(state!=='play')return;setTarget(e,true)});
-function setTarget(e,ping_){const r=world.getBoundingClientRect();S.tx=Math.max(40,Math.min(W-40,(e.clientX-r.left)/VS));S.ty=Math.max(110,Math.min(H-20,(e.clientY-r.top)/VS));if(ping_){ping.style.left=S.tx+'px';ping.style.top=S.ty+'px';ping.classList.remove('on');void ping.offsetWidth;ping.classList.add('on')}}
+function setTarget(e,ping_){const r=world.getBoundingClientRect();S.tx=Math.max(40,Math.min(W-40,(e.clientX-r.left)/VS));S.ty=Math.max(110,Math.min(H-20,(e.clientY-r.top)/VS));if(S.tx<130)S.tx=40;else if(S.tx>W-130)S.tx=W-40;if(S.ty<170)S.ty=110;else if(S.ty>H-70)S.ty=H-20;if(ping_){ping.style.left=S.tx+'px';ping.style.top=S.ty+'px';ping.classList.remove('on');void ping.offsetWidth;ping.classList.add('on')}}
 view.addEventListener('pointermove',e=>{if(e.buttons&&state==='play')setTarget(e,false)});
 /* ===== SCÈNE VOITURE ===== */
 function startCar(){state='warn';warnT=0;S.tx=null;for(const k in keys)keys[k]=0;
@@ -676,7 +676,7 @@ function frame(now){
  body.style.transform=pose||`translateY(${-hop}px) rotate(${p*7*S.mv}deg) scale(${S.flip*sx},${sy})`;
  const sh=1-hop/50;shadow.style.transform=`scale(${sh},${sh})`;shadow.style.opacity=.4+.6*sh;
  hero.style.left=S.x+'px';hero.style.top=S.y+'px';hero.style.zIndex=Math.round(S.y);
- VS=Math.max(.55,Math.min(1,view.clientHeight/640));if(VS!==VS_){VS_=VS;document.documentElement.style.setProperty('--vs',VS)}const vw=view.clientWidth/VS,vh=view.clientHeight/VS;S.shake*=Math.pow(.0005,dt);
+ VS=Math.max(.45,Math.min(1,view.clientHeight/640,view.clientWidth/900));if(VS!==VS_){VS_=VS;document.documentElement.style.setProperty('--vs',VS)}const vw=view.clientWidth/VS,vh=view.clientHeight/VS;S.shake*=Math.pow(.0005,dt);
  if(HV.on&&state==='hshot')HV.cam=(S.x+carX)/2;else if(HV.on&&!HV.alone&&NPCS.length&&(state==='hwarn'||state==='hcar')){const fx_=NPCS[NPCS.length-1].tx;HV.cam=S.x+(fx_-S.x)*.3}else HV.cam=state==='talk'&&TALK.cx!==undefined?TALK.cx:S.x;if(state==='talk')HV.cd=1;else if(HV.cd>0)HV.cd-=dt;HV.cx=HV.cx===undefined?HV.cam:HV.cx+(HV.cam-HV.cx)*Math.min(1,dt*(HV.cd>0||HV.on&&(state==='hwarn'||state==='hcar'||state==='hshot'||state==='hit')?4:60));
  const cx=Math.min(0,Math.max(vw-W,vw/2-HV.cx))+(Math.random()-.5)*S.shake,cy=Math.min(0,Math.max(vh-H,vh/2-S.y))+(Math.random()-.5)*S.shake;
  updateMer();camX=-cx;world.style.transform=`scale(${VS}) translate(${cx}px,${cy}px)`;opt.style.display='none';opt2.style.display=state==='play'&&nearR()?'inline-block':'none';opt3.style.display=state==='play'&&nearTent()&&!inv.searched?'inline-block':'none';opt4.style.display=state==='play'&&nearHouse()?'inline-block':'none';opt5.style.display=state==='play'&&nearGun()&&!GUN_TAKEN?'inline-block':'none';opt6.style.display=state==='hcar'&&!HV.fired&&inv.slots.includes('fusil')&&hGap()>=260&&hGap()<=700?'inline-block':'none';
