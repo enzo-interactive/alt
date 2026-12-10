@@ -691,6 +691,18 @@ function frame(now){
  updateMer();camX=-cx;{const q=VS*(window.devicePixelRatio||1),sx_=Math.round(cx*q)/q,sy_=Math.round(cy*q)/q;world.style.transform=`scale(${VS}) translate3d(${sx_}px,${sy_}px,0)`}opt.style.display='none';opt2.style.display=state==='play'&&nearR()?'inline-block':'none';opt3.style.display=state==='play'&&nearTent()&&!inv.searched?'inline-block':'none';opt4.style.display=state==='play'&&nearHouse()?'inline-block':'none';opt5.style.display=state==='play'&&nearGun()&&!GUN_TAKEN?'inline-block':'none';opt6.style.display=state==='hcar'&&!HV.fired&&inv.slots.includes('fusil')&&hGap()>=260&&hGap()<=700?'inline-block':'none';
  if(state==='talk'){TALK.t-=dt;if(TALK.t<=0)nextLine()}if(en.lock&&state==='play'&&!inHouseZone())en.lock=false;roomUI();updTyp(dt);updBubs(dt);if(NPCS.length)updNpcs(dt,now);{const hr=hero.getBoundingClientRect();hudEl.style.left=(hr.left+hr.width/2)+'px';hudEl.style.top=(hr.top-12)+'px'}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+/* ===== rasterisation des textures SVG en bitmaps (évite le scintillement/re-rendu vectoriel sur mobile) + musique dès le 1er geste ===== */
+(function(){
+ const names=Object.keys(TEXSVG).filter(n=>!n.startsWith('let_'));let todo=names.length;
+ const fin=()=>{if(--todo>0)return;try{if(TEXC.route)ROAD.src=TEXC.route;if(TEXC.voiture)CAR.src=TEXC.voiture}catch(e){}if(state==='title')buildScreen()};
+ for(const n of names){
+  try{const svg=TEXSVG[n],m=/viewBox=\\?"[-\d.]+[ ,]+[-\d.]+[ ,]+([\d.]+)[ ,]+([\d.]+)/.exec(svg);let w=m?+m[1]:300,h=m?+m[2]:300;const k=Math.min(2,1600/Math.max(w,1));const cw=Math.max(16,Math.round(w*k)),ch=Math.max(16,Math.round(h*k));
+   const url=TEX(n),im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=cw;c.height=ch;c.getContext('2d').drawImage(im,0,0,cw,ch);c.toBlob(b=>{if(b)TEXC[n]=URL.createObjectURL(b);fin()},'image/png')}catch(e){fin()}};im.onerror=fin;im.src=url}catch(e){fin()}}
+ /* musique principale : tentative immédiate + 1er geste (tap/clic/touche) n'importe où */
+ try{sfx.start()}catch(e){}
+ const go=()=>{try{sfx.start()}catch(e){}};
+ ['pointerdown','touchstart','mousedown','keydown','click'].forEach(ev=>addEventListener(ev,go,{capture:true,passive:true}));
+})();
 (function(){const b=document.getElementById('snd');b.addEventListener('pointerdown',e=>{e.stopPropagation()});b.addEventListener('click',()=>{sfx.start();sfx.mute();b.textContent=muted?'Son : non':'Son : oui'})})();
 </script>
 </body>
