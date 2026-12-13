@@ -1,5 +1,5 @@
 {
-const N=101, STEP=54;           // 54° de rotation = 1 photo
+let N=101; const STEP=54;           // 54° de rotation = 1 photo
 const RES=.8;                   // résistance (1 = aucune)
 const BOOST=.4;                 // plus on tourne vite, plus ça défile vite
 const FRICTION=.82;             // élan après lâcher (plus proche de 1 = plus long)
@@ -32,11 +32,14 @@ function tick(){
   if(!on||!ac||!buf)return;const n=performance.now();if(n-lastSnd<35)return;lastSnd=n;
   try{const s=ac.createBufferSource();s.buffer=buf;s.connect(ac.destination);s.start()}catch(e){}
 }
+// si une photo manque dans img/, elle est simplement sautée
+function drop(i){ORD.splice(((i%N)+N)%N,1);N=ORD.length;knob.setAttribute('aria-valuemax',N);shown=-1;show(idx(raw))}
 const idx=r=>((Math.round(r/STEP)%N)+N)%N;
 const pre=i=>{const im=new Image();im.src=src((i+N)%N)};
 function show(i){
   if(i===shown)return;
   const dir=shown<0?0:1;shown=i;
+  back.onerror=()=>drop(i);
   back.src=src(i);
   back.onload=()=>{back.classList.remove('off');front.classList.add('off');[front,back]=[back,front]};
   num.textContent=String(i+1).padStart(3,'0')+' / '+N;
@@ -82,7 +85,7 @@ knob.addEventListener('keydown',e=>{unlock();
   if(e.key==='ArrowRight'||e.key==='ArrowUp'){raw=Math.round(raw/STEP)*STEP+STEP;settle();e.preventDefault()}
   if(e.key==='ArrowLeft'||e.key==='ArrowDown'){raw=Math.round(raw/STEP)*STEP-STEP;settle();e.preventDefault()}
 });
-A.src=src(0);shown=0;for(let k=1;k<=3;k++){pre(k);pre(-k)}
+A.onerror=()=>{A.onerror=null;drop(0)};A.src=src(0);shown=0;for(let k=1;k<=3;k++){pre(k);pre(-k)}
 draw();
 // bloque le défilement de la page pendant qu'on tourne (iOS)
 knob.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
