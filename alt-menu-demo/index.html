@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111">
+<title>Atrotech — machine A72-RR</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="preload" href="assets/snd/select.mp3" as="audio">
+</head>
+<body>
+<div id="device">
+
+  <section class="screen on" id="intro">
+    <img src="assets/img/logo.svg" alt="Atrotech">
+    <div class="hint">clique sur l'écran quand tu es PRÊT.</div>
+  </section>
+
+  <section class="screen" id="menu">
+    <div class="top"><img src="assets/img/logo.svg" alt="Atrotech"><b>machine A72-RR</b></div>
+    <svg id="ring" viewBox="0 0 874 402"><defs><radialGradient id="dome" cx="50%" cy="0%" r="75%"><stop offset="0" stop-color="#7a7a7a" stop-opacity=".55"/><stop offset=".6" stop-color="#3a3a3a" stop-opacity=".25"/><stop offset="1" stop-color="#111" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="437" cy="410" rx="430" ry="130" fill="url(#dome)"/>
+      <ellipse cx="437" cy="410" rx="430" ry="130" fill="none" stroke="#ece6e8" stroke-opacity=".45" stroke-width="1.5"/></svg>
+    <div id="track"></div>
+    <div class="bar"><b>glisse, puis touche le symbole du centre.</b></div>
+    <div id="flash"></div>
+  </section>
+
+  <section class="screen" id="na">
+    <img id="naImg" alt="">
+    <div class="big">NON DISPONIBLE</div>
+    <div class="sub">ce module n'est pas encore prêt.</div>
+    <div class="hint blink">◀ toucher pour revenir</div>
+  </section>
+
+  <section class="screen" id="go">
+    <div class="dots">chargement</div>
+    <div class="load"><i></i></div>
+  </section>
+
+</div>
+
+<script src="js/main.js" defer></script>
+</body>
+</html>
