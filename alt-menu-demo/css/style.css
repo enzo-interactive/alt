@@ -1,6 +1,6 @@
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; background: #111; overflow: hidden; }
-body { display: flex; align-items: center; justify-content: center; font-family: "Courier New", Courier, monospace; user-select: none; -webkit-user-select: none; }
+body { display: flex; align-items: center; justify-content: center; font-family: "Inter", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; user-select: none; -webkit-user-select: none; }
 
 /* écran logique 874×402 (iPhone paysage), mis à l'échelle */
 #device { width: 874px; height: 402px; position: relative; overflow: hidden; background: #000; transform-origin: center; border-radius: 28px; box-shadow: 0 0 0 10px #222, 0 20px 60px rgba(0,0,0,.6); }
@@ -11,7 +11,7 @@ body.full #device { border-radius: 0; box-shadow: none; }
 .screen.on { opacity: 1; pointer-events: auto; }
 .screen:not(.on) * { pointer-events: none !important; }
 
-.hint { position: absolute; left: 0; right: 0; text-align: center; font-weight: 700; letter-spacing: .04em; }
+.hint { position: absolute; left: 0; right: 0; text-align: center; font-weight: 700; letter-spacing: -.01em; }
 .blink { animation: blink 1.1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 
@@ -28,9 +28,9 @@ body.full #device { border-radius: 0; box-shadow: none; }
 #menu .top, #menu .bar { position: absolute; left: 0; right: 0; height: 34px; background: #ececec; display: flex; align-items: center; z-index: 3; box-shadow: 0 0 0 1px rgba(0,0,0,.15), 0 4px 18px rgba(0,0,0,.35); }
 #menu .top { top: 0; justify-content: space-between; padding: 0 26px; }
 #menu .top img { height: 15px; filter: grayscale(1); }
-#menu .top b { color: #111; font-size: 13px; letter-spacing: .03em; }
+#menu .top b { color: #111; font-size: 13px; letter-spacing: -.005em; }
 #menu .bar { bottom: 0; justify-content: center; }
-#menu .bar b { color: #111; font-size: 14px; letter-spacing: .03em; }
+#menu .bar b { color: #111; font-size: 14px; letter-spacing: -.005em; }
 #ring { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 #track { position: absolute; inset: 0; z-index: 1; }
 .sym { position: absolute; left: 0; top: 0; height: 120px; will-change: transform; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); pointer-events: auto; -webkit-user-drag: none; transform-origin: 50% 100%; }
@@ -39,13 +39,13 @@ body.full #device { border-radius: 0; box-shadow: none; }
 
 /* 3 — non disponible */
 #na { background: #000; color: #fff; flex-direction: column; gap: 14px; }
-#na .big { font-size: 34px; font-weight: 700; letter-spacing: .08em; }
+#na .big { font-size: 34px; font-weight: 700; letter-spacing: .02em; }
 #na .sub { font-size: 17px; opacity: .7; }
 #na img { height: 90px; opacity: .25; filter: grayscale(1); margin-bottom: 8px; }
 #na .hint { bottom: 30px; font-size: 16px; color: #8ce6cd; }
 
 /* 4 — redirection */
-#go { background: #000; color: #fff; flex-direction: column; gap: 16px; font-size: 18px; font-weight: 700; letter-spacing: .06em; cursor: default; }
+#go { background: #000; color: #fff; flex-direction: column; gap: 16px; font-size: 18px; font-weight: 700; letter-spacing: .01em; cursor: default; }
 #go .load { width: 260px; height: 10px; border: 2px solid #fff; padding: 2px; }
 #go .load i { display: block; height: 100%; width: 0; background: #fff; }
 #go.on .load i { animation: load 5s linear forwards; }
