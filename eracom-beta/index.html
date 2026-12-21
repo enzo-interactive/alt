@@ -26,6 +26,9 @@ canvas.gl{display:block;width:100vw!important;height:100vh!important;image-rende
 #tJump{bottom:auto;top:30vh;right:20px;width:70px;height:70px;font-size:15px;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5)}#tP{top:82px;right:auto;left:14px;width:44px;height:44px}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:2;display:none;color:#fff;font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
 #hud.on{display:block}
+#sub{position:fixed;inset:0;z-index:4;pointer-events:none;display:none;background:#000;opacity:0}
+#sub.on{display:block}
+#sub canvas{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;filter:contrast(1.15) saturate(.85)}
 #act,#clk{position:absolute;top:12px;background:rgba(8,8,14,.55);padding:8px 12px;border-radius:6px;line-height:1.25}
 #act{left:14px}#clk{right:14px;text-align:right}
 #hud small{display:block;font-size:11px;opacity:.65;font-weight:500}
@@ -46,6 +49,7 @@ canvas.gl{display:block;width:100vw!important;height:100vh!important;image-rende
 <div id="hud"><div id="act"><small>Activité en cours</small><b id="actT">Rien pour le moment</b></div><div id="clk"><b id="hh">7:50</b><small id="dd">lundi 26 août 2013</small></div></div>
 <canvas id="hand"></canvas>
 <div id="touch"><div id="joy"><div id="knob"></div></div><div class="tb" id="tJump">Saut</div><div class="tb" id="tP">II</div></div>
+<div id="sub"><canvas></canvas></div>
 <div id="ov"><div class="bs" id="bs"><p id="bsT">C:\> CHARGEMENT</p><p id="bsH">Préparation de la carte…</p></div></div>
 
 <script type="module">
@@ -881,7 +885,38 @@ function audioStart() {
     const p = AUD.el.play(); if (p && p.then) p.then(() => { AUD.ok = true; }).catch(e => { AUD.ok = false; console.warn('son', e); });
   } catch (e) { console.warn('son', e); }
 }
-function audioPause() { try { AUD.el && AUD.el.pause(); } catch (e) {} }
+function audioPause() { try { AUD.el && AUD.el.pause(); } catch (e) {} hideSub(); }
+// ---- images subliminales : la première après environ 1 min de jeu, puis rares (2,5 à 4,5 min de jeu entre deux), 2 à 4 s chacune avec son son
+const SUBS = [['sub1', 'sub3'], ['sub2', 'sub2'], ['sub3', 'sub4'], ['sub4', 'sub1']].map(([i, sn]) => { const im = new Image(); im.src = 'assets/' + i + '.jpg'; const a = new Audio('assets/' + sn + '.mp3'); a.preload = 'auto'; a.volume = .9; return { im, a }; });
+const subEl = document.getElementById('sub'), subC = subEl.querySelector('canvas');
+let playT = 0, nextSub = 60 + Math.random() * 35, subLeft = 0, subDur = 0, subCur = null, deck = [], lastSub = -1;
+function pickSub() { if (!deck.length) { deck = [0, 1, 2, 3].sort(() => Math.random() - .5); if (deck[0] === lastSub) deck.push(deck.shift()); } return lastSub = deck.shift(); }
+function showSub() {
+  const s = SUBS[pickSub()]; if (!s.im.complete || !s.im.naturalWidth) { nextSub = playT + 20; return; }
+  const W = 240, H = Math.round(W * s.im.naturalHeight / s.im.naturalWidth); subC.width = W; subC.height = H;
+  subC.getContext('2d').drawImage(s.im, 0, 0, W, H);
+  subDur = subLeft = 2 + Math.random() * 2; subCur = s; subEl.classList.add('on');
+  try { s.a.currentTime = 0; s.a.play().catch(() => {}); } catch (e) {}
+  if (AUD.el) AUD.el.volume = .2;
+}
+function hideSub() {
+  if (!subCur) return;
+  try { subCur.a.pause(); } catch (e) {}
+  subCur = null; subLeft = 0; subEl.classList.remove('on'); subEl.style.opacity = 0; if (AUD.el) AUD.el.volume = .6;
+  nextSub = playT + 150 + Math.random() * 120;
+}
+function subTick(dt) {
+  if (!playing) return;
+  playT += dt;
+  if (subCur) {
+    subLeft -= dt;
+    const k = Math.max(0, Math.min(1, (subDur - subLeft) / .12, subLeft / .3));
+    subEl.style.opacity = Math.random() < .08 ? 0 : (k * (.72 + Math.random() * .28)).toFixed(2);
+    subC.style.transform = `translate(${(Math.random() - .5) * 10}px,${(Math.random() - .5) * 6}px) scale(1.03)`;
+    if (subLeft <= 0) hideSub();
+  } else if (playT >= nextSub) showSub();
+}
+window.__sub = { now: () => { nextSub = playT; } };
 // si le navigateur a bloqué le premier essai, on relance au prochain geste tant que le jeu tourne
 for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => { if (playing && AUD.el && AUD.el.paused) audioStart(); }, true);
 addEventListener('visibilitychange', () => { if (document.hidden) audioPause(); else if (playing) audioStart(); });
@@ -1063,7 +1098,7 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(acc, .1); acc = 0;
   if (!playing && !dirty) return;
   dirty = false; time += dt;
-  update(dt); hudTick(dt, playing && moving);
+  update(dt); hudTick(dt, playing && moving); subTick(dt);
   const d = time * 14, pass = Math.floor(d / 420), f = (d % 420) - 210;
   tram.position.x = pass % 2 ? -f - 14 : f; tram.position.z = pass % 2 ? 43.5 : 46.5;
   sky.position.copy(camera.position);
