@@ -28,7 +28,7 @@ canvas.gl{display:block;width:100vw!important;height:100vh!important;image-rende
 #hud.on{display:block}
 #sub{position:fixed;inset:0;z-index:4;pointer-events:none;display:none;background:#000;opacity:0}
 #sub.on{display:block}
-#sub canvas{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;filter:contrast(1.15) saturate(.85)}
+#sub canvas{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
 #act,#clk{position:absolute;top:12px;background:rgba(8,8,14,.55);padding:8px 12px;border-radius:6px;line-height:1.25}
 #act{left:14px}#clk{right:14px;text-align:right}
 #hud small{display:block;font-size:11px;opacity:.65;font-weight:500}
@@ -895,14 +895,14 @@ function showSub() {
   const s = SUBS[pickSub()]; if (!s.im.complete || !s.im.naturalWidth) { nextSub = playT + 20; return; }
   const W = 240, H = Math.round(W * s.im.naturalHeight / s.im.naturalWidth); subC.width = W; subC.height = H;
   subC.getContext('2d').drawImage(s.im, 0, 0, W, H);
-  subDur = subLeft = 2 + Math.random() * 2; subCur = s; subEl.classList.add('on');
+  subDur = subLeft = 2 + Math.random() * 2; subCur = s; subEl.style.opacity = 1; subC.style.transform = 'none'; subEl.classList.add('on');   // flash : image fixe, apparition et coupure nettes
   try { s.a.currentTime = 0; s.a.play().catch(() => {}); } catch (e) {}
-  if (AUD.el) AUD.el.volume = .2;
+  if (AUD.el) AUD.el.muted = true;   // la musique principale est coupée pendant le flash (muted marche aussi sur iPhone)
 }
 function hideSub() {
   if (!subCur) return;
   try { subCur.a.pause(); } catch (e) {}
-  subCur = null; subLeft = 0; subEl.classList.remove('on'); subEl.style.opacity = 0; if (AUD.el) AUD.el.volume = .6;
+  subCur = null; subLeft = 0; subEl.classList.remove('on'); subEl.style.opacity = 0; if (AUD.el) AUD.el.muted = false;
   nextSub = playT + 150 + Math.random() * 120;
 }
 function subTick(dt) {
@@ -910,9 +910,6 @@ function subTick(dt) {
   playT += dt;
   if (subCur) {
     subLeft -= dt;
-    const k = Math.max(0, Math.min(1, (subDur - subLeft) / .12, subLeft / .3));
-    subEl.style.opacity = Math.random() < .08 ? 0 : (k * (.72 + Math.random() * .28)).toFixed(2);
-    subC.style.transform = `translate(${(Math.random() - .5) * 10}px,${(Math.random() - .5) * 6}px) scale(1.03)`;
     if (subLeft <= 0) hideSub();
   } else if (playT >= nextSub) showSub();
 }
