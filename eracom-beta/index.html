@@ -18,12 +18,12 @@ canvas.gl{display:block;width:100vw!important;height:100vh!important;image-rende
 @keyframes blink{50%{opacity:0}}
 #bsH{margin:0;font-size:clamp(13px,1.7vw,22px);line-height:1.5;white-space:pre-wrap}
 #bsH::before{content:"> "}
-#touch{position:fixed;inset:0;z-index:1;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#touch{position:fixed;inset:0;z-index:4;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #touch.on{display:block}
 #joy{position:absolute;left:22px;bottom:22px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25)}
 #knob{position:absolute;left:31px;top:31px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.4)}
 .tb{position:absolute;right:24px;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:700 14px system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
-#tJump{bottom:auto;top:46vh;right:18px;width:56px;height:56px}#tP{top:82px;right:auto;left:14px;width:44px;height:44px}
+#tJump{bottom:auto;top:30vh;right:20px;width:70px;height:70px;font-size:15px;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5)}#tP{top:82px;right:auto;left:14px;width:44px;height:44px}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:2;display:none;color:#fff;font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
 #hud.on{display:block}
 #act,#clk{position:absolute;top:12px;background:rgba(8,8,14,.55);padding:8px 12px;border-radius:6px;line-height:1.25}
@@ -31,7 +31,7 @@ canvas.gl{display:block;width:100vw!important;height:100vh!important;image-rende
 #hud small{display:block;font-size:11px;opacity:.65;font-weight:500}
 #act b{font-size:15px;font-weight:700}#hh{display:block;font-size:26px;font-weight:700;letter-spacing:.5px}
 #hand{position:fixed;right:-2vw;bottom:-3vh;width:min(36vw,330px);z-index:3;pointer-events:none;image-rendering:pixelated;display:none;transform-origin:100% 100%}
-#hand.on{display:block}body.mobile #hand{pointer-events:auto;touch-action:none}
+#hand.on{display:block}body.mobile #hand{pointer-events:none;width:min(20vw,150px);right:0;bottom:-2vh}
 .tb.act{background:rgba(240,122,42,.6)}
 #rot{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:#0000AA;color:#EBE7DA;font:700 22px "Courier New",Courier,monospace;-webkit-font-smoothing:none;padding:30px;white-space:pre-wrap}
 #rot::after{content:"_";animation:blink 1s steps(1) infinite}
@@ -928,18 +928,18 @@ const joy = { x: 0, y: 0, id: null, ox: 0, oy: 0 }, look = { id: null, x: 0, y: 
       if (el.id === 'tJump') { keys.Space = true; el.classList.add('act'); }
       else if (el.id === 'tP') { playing = false; touchUI.classList.remove('on'); PAUSE_SCREEN(); audioPause(); }
       else if (t.clientX < innerWidth * .45 && joy.id === null) { joy.id = t.identifier; const r = jz.getBoundingClientRect(); joy.ox = r.left + r.width / 2; joy.oy = r.top + r.height / 2; }
-      else if (look.id === null) { look.id = t.identifier; look.x = t.clientX; look.y = t.clientY; }
+      else if (look.id === null) { look.id = t.identifier; look.x = look.sx = t.clientX; look.y = look.sy = t.clientY; look.t = performance.now(); }
     }
     e.preventDefault();
   }, { passive: false });
   touchUI.addEventListener('touchmove', e => {
     for (const t of e.changedTouches) {
       if (t.identifier === joy.id) { let dx = (t.clientX - joy.ox) / 45, dy = (t.clientY - joy.oy) / 45; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } joy.x = dx; joy.y = dy; setKnob(); }
-      else if (t.identifier === look.id) { camera.rotation.y -= (t.clientX - look.x) * .006; camera.rotation.x = clamp(camera.rotation.x - (t.clientY - look.y) * .006, -1.4, 1.4); look.x = t.clientX; look.y = t.clientY; }
+      else if (t.identifier === look.id) { camera.rotation.y -= (t.clientX - look.x) * .0055; camera.rotation.x = clamp(camera.rotation.x - (t.clientY - look.y) * .0045, -1.4, 1.4); look.x = t.clientX; look.y = t.clientY; }
     }
     e.preventDefault();
   }, { passive: false });
-  const end = e => { for (const t of e.changedTouches) { if (t.identifier === joy.id) { joy.id = null; joy.x = joy.y = 0; setKnob(); } if (t.identifier === look.id) look.id = null; if (t.target.id === 'tJump') { keys.Space = false; t.target.classList.remove('act'); } } };
+  const end = e => { for (const t of e.changedTouches) { if (t.identifier === joy.id) { joy.id = null; joy.x = joy.y = 0; setKnob(); } if (t.identifier === look.id) { if (performance.now() - look.t < 250 && Math.hypot(t.clientX - look.sx, t.clientY - look.sy) < 12) grab(); look.id = null; } /* petit tap à droite = main */ if (t.target.id === 'tJump') { keys.Space = false; t.target.classList.remove('act'); } } };
   touchUI.addEventListener('touchend', end); touchUI.addEventListener('touchcancel', end);
 }
 addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space') e.preventDefault(); if (e.code === 'Escape' && drag) { drag = false; playing = false; PAUSE_SCREEN(); audioPause(); } if (e.code === 'KeyE') grab(); if (e.code === 'KeyR') { P.x = START.x; P.z = START.z; P.y = hWalk(P.x, P.z); P.vy = 0; camera.rotation.set(0, Math.PI / 2, 0); } });

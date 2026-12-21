@@ -29,7 +29,7 @@ Three.js est chargé depuis un CDN (jsDelivr), une connexion internet est donc n
 | Courir | Maj | pousser le joystick à fond |
 | Regarder | souris | glisser à droite de l’écran |
 | Sauter | Espace | bouton « Saut » |
-| Main (attraper) | E ou clic | toucher la main |
+| Main (attraper) | E ou clic | petit tap sur la droite de l’écran |
 | Revenir au départ | R | — |
 | Pause | Échap | bouton « II » |
 
