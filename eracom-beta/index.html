@@ -875,35 +875,33 @@ const PAUSE_SCREEN = () => blueScreen('PAUSE', MOBILE ? 'Touche l\'écran pour r
 let playing = false, drag = false, dragging = false;
 function fallback() { if (controls.isLocked) return; drag = true; playing = true; ov.classList.add('hide'); }
 const touchUI = document.getElementById('touch');
-// ---- son d'ambiance (Web Audio, boucle sans coupure, démarre au premier clic/tap)
+// ---- sons (flashs uniquement, aucune musique de fond)
 const AUD = { el: null, ok: false };
 window.__audio = AUD;
 // élément <audio> : marche aussi en ouvrant le fichier en local, sur Firefox, Safari et mobile
+// pas de musique de fond : on débloque seulement les sons des flashs au premier geste (nécessaire sur iPhone)
 function audioStart() {
-  try {
-    if (!AUD.el) { const a = new Audio('assets/ambiance.wav'); a.loop = true; a.preload = 'auto'; a.volume = .6; a.setAttribute('playsinline', ''); AUD.el = a; }
-    const p = AUD.el.play(); if (p && p.then) p.then(() => { AUD.ok = true; }).catch(e => { AUD.ok = false; console.warn('son', e); });
-  } catch (e) { console.warn('son', e); }
+  if (AUD.ok) return; AUD.ok = true;
+  for (const s of SUBS) { try { s.a.muted = true; const pr = s.a.play(); if (pr && pr.then) pr.then(() => { s.a.pause(); s.a.currentTime = 0; s.a.muted = false; }).catch(() => { s.a.muted = false; }); else { s.a.pause(); s.a.muted = false; } } catch (e) {} }
 }
-function audioPause() { try { AUD.el && AUD.el.pause(); } catch (e) {} hideSub(); }
-// ---- images subliminales : la première après environ 1 min de jeu, puis rares (2,5 à 4,5 min de jeu entre deux), 2 à 4 s chacune avec son son
+function audioPause() { hideSub(); }
+// ---- images subliminales : la première après environ 1 min de jeu, puis toutes les 25 à 50 s, 1 à 2 s chacune avec son son
 const SUBS = [['sub1', 'sub3'], ['sub2', 'sub2'], ['sub3', 'sub4'], ['sub4', 'sub1']].map(([i, sn]) => { const im = new Image(); im.src = 'assets/' + i + '.jpg'; const a = new Audio('assets/' + sn + '.mp3'); a.preload = 'auto'; a.volume = .9; return { im, a }; });
 const subEl = document.getElementById('sub'), subC = subEl.querySelector('canvas');
-let playT = 0, nextSub = 60 + Math.random() * 35, subLeft = 0, subDur = 0, subCur = null, deck = [], lastSub = -1;
+let playT = 0, nextSub = 60 + Math.random() * 15, subLeft = 0, subDur = 0, subCur = null, deck = [], lastSub = -1;
 function pickSub() { if (!deck.length) { deck = [0, 1, 2, 3].sort(() => Math.random() - .5); if (deck[0] === lastSub) deck.push(deck.shift()); } return lastSub = deck.shift(); }
 function showSub() {
   const s = SUBS[pickSub()]; if (!s.im.complete || !s.im.naturalWidth) { nextSub = playT + 20; return; }
   const W = 240, H = Math.round(W * s.im.naturalHeight / s.im.naturalWidth); subC.width = W; subC.height = H;
   subC.getContext('2d').drawImage(s.im, 0, 0, W, H);
-  subDur = subLeft = 2 + Math.random() * 2; subCur = s; subEl.style.opacity = 1; subC.style.transform = 'none'; subEl.classList.add('on');   // flash : image fixe, apparition et coupure nettes
+  subDur = subLeft = 1 + Math.random(); subCur = s; subEl.style.opacity = 1; subC.style.transform = 'none'; subEl.classList.add('on');   // flash : image fixe, apparition et coupure nettes
   try { s.a.currentTime = 0; s.a.play().catch(() => {}); } catch (e) {}
-  if (AUD.el) AUD.el.muted = true;   // la musique principale est coupée pendant le flash (muted marche aussi sur iPhone)
 }
 function hideSub() {
   if (!subCur) return;
   try { subCur.a.pause(); } catch (e) {}
-  subCur = null; subLeft = 0; subEl.classList.remove('on'); subEl.style.opacity = 0; if (AUD.el) AUD.el.muted = false;
-  nextSub = playT + 150 + Math.random() * 120;
+  subCur = null; subLeft = 0; subEl.classList.remove('on'); subEl.style.opacity = 0;
+  nextSub = playT + 25 + Math.random() * 25;   // flashs réguliers mais espacés : toutes les 25 à 50 s de jeu
 }
 function subTick(dt) {
   if (!playing) return;
@@ -915,7 +913,7 @@ function subTick(dt) {
 }
 window.__sub = { now: () => { nextSub = playT; } };
 // si le navigateur a bloqué le premier essai, on relance au prochain geste tant que le jeu tourne
-for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => { if (playing && AUD.el && AUD.el.paused) audioStart(); }, true);
+for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => { if (playing) audioStart(); }, true);
 addEventListener('visibilitychange', () => { if (document.hidden) audioPause(); else if (playing) audioStart(); });
 // ---- interface : activité, heure, main
 const hud = document.getElementById('hud'), handC = document.getElementById('hand'), hh = document.getElementById('hh');

@@ -52,7 +52,7 @@ Le titre est préfixé automatiquement par `C:\>` et suivi d’un curseur cligno
 eracom-beta/
 ├── index.html        le jeu (JavaScript + Three.js, un seul fichier)
 ├── assets/
-│   ├── ambiance.wav  musique d’ambiance en boucle
+│   ├── sub*.jpg/mp3  flashs (images + sons)
 │   ├── main.webp     main du joueur
 │   ├── logo.webp     logo sur l’auvent
 │   ├── affiche*.webp affiches des panneaux
@@ -64,7 +64,7 @@ eracom-beta/
 
 - JavaScript (modules ES) et Three.js 0.160 pour la 3D
 - GLSL pour l’effet de compression, le tremblement des sommets et les arbres toujours droits
-- Web Audio pour la musique en boucle sans coupure
+- Flashs : une image et un son de 1 à 2 s, la première après environ 1 min de jeu, puis toutes les 25 à 50 s
 - 30 images par seconde, ombres calculées une seule fois, objets fixes fusionnés : le jeu consomme peu d’énergie
 
 ## Bêta
