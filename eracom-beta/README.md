@@ -1,6 +1,6 @@
 # ēracom — carte 3D (bêta)
 
-Petite carte 3D à la première personne de l’ēracom (Lausanne) et de son parc, jouable dans le navigateur. Rendu style PS2 : basse résolution, couleurs compressées, sommets qui tremblent, ambiance de nuit dans le brouillard.
+Petite carte 3D à la première personne de l’ēracom (Lausanne) et de son parc, jouable dans le navigateur. Rendu style PS2 : basse résolution, couleurs compressées en blocs, bavure de couleur et lignes entrelacées comme sur une télé branchée en composite, sommets qui tremblent, ambiance de nuit dans le brouillard. Presque toutes les surfaces utilisent des photos (béton, mur, fenêtres, volets, métal, graffitis, cailloux, herbe, tram…).
 
 ## Lancer le jeu
 
@@ -56,7 +56,8 @@ eracom-beta/
 │   ├── main.webp     main du joueur
 │   ├── logo.webp     logo sur l’auvent
 │   ├── affiche*.webp affiches des panneaux
-│   └── …             arbres, herbes, banc, poubelle, fleur
+│   ├── tram_*.webp   faces du tram
+│   └── …             textures photo : béton, mur, fenêtre, volet, métal, graffitis, cailloux, herbe, arbres, banc, poubelle, scooters, vélo, statue
 └── README.md
 ```
 
@@ -64,9 +65,9 @@ eracom-beta/
 
 - JavaScript (modules ES) et Three.js 0.160 pour la 3D
 - GLSL pour l’effet de compression, le tremblement des sommets et les arbres toujours droits
-- Flashs : une image et un son de 1 à 2 s, la première après environ 1 min de jeu, puis toutes les 25 à 50 s
+- Flashs : une image et un son de 1 à 2 s, le premier après environ 1 min de jeu, puis à un rythme irrégulier (parfois 2 ou 3 à la suite, parfois une longue pause)
 - 30 images par seconde, ombres calculées une seule fois, objets fixes fusionnés : le jeu consomme peu d’énergie
 
 ## Bêta
 
-Les vélos, scooters et conteneurs poubelle sont encore des silhouettes provisoires. L’activité en cours affiche « Rien pour le moment » en attendant les premières interactions.
+Seule la version PS2 est gardée. L’activité en cours affiche « Rien pour le moment » en attendant le début du jeu (interactions, objectifs).
