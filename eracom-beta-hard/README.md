@@ -1,6 +1,6 @@
 # ēracom — carte 3D (bêta)
 
-Petite carte 3D à la première personne de l’ēracom (Lausanne) et de son parc, jouable dans le navigateur. Rendu style PS1 brut : 224 lignes, textures de 128 px maximum qui ondulent (pas de correction de perspective), sommets calés sur une grille grossière qui tremblent, lignes de télé cathodique, ambiance de nuit dans le brouillard. Presque toutes les surfaces utilisent des photos (béton, mur, fenêtres, volets, métal, graffitis, cailloux, herbe, tram…).
+Petite carte 3D à la première personne de l’ēracom (Lausanne) et de son parc, jouable dans le navigateur. Rendu style PS1 brut : 224 lignes, textures de 128 px maximum qui ondulent (pas de correction de perspective), sommets calés sur une grille grossière qui tremblent, ambiance de nuit dans le brouillard. Presque toutes les surfaces utilisent des photos (béton, mur, fenêtres, volets, métal, graffitis, cailloux, herbe, tram…).
 
 ## Lancer le jeu
 

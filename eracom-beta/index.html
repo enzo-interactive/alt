@@ -528,12 +528,22 @@ for (let i = 0; i < 12; i++) if (rnd() < .7) sprite(SMAT.flower, .26, .26, R(-52
   box(.9, .35, 54.6, MAT.metal, 10.45, 3.9, 0);
   for (let k = 0; k <= 12; k++) { const z = -27 + 4.5 * k, p = new THREE.Mesh(new THREE.BoxGeometry(.32, 4.05, .6), MAT.conc); p.position.set(10.22 + Math.sin(.15) * 2.02, 1.95, z); p.rotation.z = -.15; add(p); col(10.1, 10.5, 0, 3.9, z - .4, z + .4); }   // piliers rectangulaires penchés
   for (let k = 0; k < 12; k++) { const zc = -27 + 4.5 * k + 2.25; if (zc > 0 && zc < 13.5) continue; const a = new THREE.Mesh(new THREE.BoxGeometry(1.1, .03, 4.1), MAT.awn); a.position.set(11, 3.55, zc); a.rotation.z = -.32; add(a); }
-  for (const zc of [-29.5, 29.5]) for (let i = 0; i < 4; i++) { plane(.5, .5, MAT.small, 10.03, 22.8, zc - 1.2 + i * .8, Math.PI / 2); plane(.5, .5, MAT.small, -10.03, 22.8, zc - 1.2 + i * .8, -Math.PI / 2); }
+  { const WS = M({ c: 0xf2f2ee, e: 0xffffff, ei: .16 }, { c: 0xf1f1ee }), GS = M(0x1d2328, 0x777775);   // petites fenêtres du haut, en relief : cadre blanc qui sort du mur + vitre sombre en retrait
+    for (const zc of [-29.5, 29.5]) for (let i = 0; i < 4; i++) for (const [xf, sd] of [[10.03, 1], [-10.03, -1]]) { const z = zc - 1.2 + i * .8;
+      box(.2, .1, .62, WS, xf + sd * .1, 22.8 + .26, z); box(.2, .1, .62, WS, xf + sd * .1, 22.8 - .36, z);        // haut / bas
+      box(.2, .52, .1, WS, xf + sd * .1, 22.8 - .26, z - .26); box(.2, .52, .1, WS, xf + sd * .1, 22.8 - .26, z + .26);   // côtés
+      plane(.44, .44, GS, xf + sd * .04, 22.8, z, sd > 0 ? Math.PI / 2 : -Math.PI / 2); } }
   // façade ouest (route, niveau -1)
   // façade ouest : garages au niveau -1, puis la même façade que devant
   plane(54, -LOW, MAT.garage, -10.03, LOW / 2, 0, -Math.PI / 2);
   { const g = new THREE.PlaneGeometry(54, 4.2), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * .2); const m = new THREE.Mesh(g, MAT.facE); m.position.set(-10.03, 2.1, 0); m.rotation.y = -Math.PI / 2; add(m, false); }   // un étage de fenêtres orange juste au-dessus des garages
   plane(54, 20, MAT.facE, -10.03, 4.2 + 10, 0, -Math.PI / 2);
+  // cadre blanc en relief autour des fenêtres (comme le vrai bâtiment), aligné sur les colonnes du rez (tous les 4,5 m)
+  { const WF = M({ c: 0xf2f2ee, e: 0xffffff, ei: .16 }, { c: 0xf1f1ee });   // blanc, légèrement lumineux pour rester blanc de nuit
+    for (const [xf, s, y0] of [[10.03, 1, 4.2], [-10.03, -1, 0]]) {
+      for (let k = 0; k <= 12; k++) box(.24, 24.2 - y0, k % 12 ? .34 : .5, WF, xf + s * .12, y0, -27 + 4.5 * k);                 // montants verticaux
+      for (let y = y0; y <= 24.21; y += (y < 4.19 ? 4.2 : 4)) box(.26, .3, 54.5, WF, xf + s * .13, y - .15, 0);                     // traverses à chaque étage
+    } }
   box(.6, .3, 54.6, MAT.metal, -10.3, -.3, 0);
   // pignons nord et sud : bande de fenêtres centrale, carrelage symétrique de chaque côté
   for (const [z, ry, d] of [[32.03, 0, 1], [-32.03, Math.PI, -1]]) {
