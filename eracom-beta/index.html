@@ -1101,7 +1101,7 @@ void main(){
   gl_FragColor = vec4(c, 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
-  gl_FragColor.rgb = floor(gl_FragColor.rgb * bits + bayer(cell)) / bits;
+  /* tramage bitmap retiré */
   gl_FragColor.rgb *= mod(cell.y, 2.) < 1. ? 1. : .9;                                   // lignes entrelacées
   vec2 vq = vUv - .5; gl_FragColor.rgb *= 1. - .22 * pow(clamp(length(vq * vec2(1.15, 1.)) * 1.35, 0., 1.), 2.5);   // léger vignettage d'écran
 }`, depthTest: false, depthWrite: false });
