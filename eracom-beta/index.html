@@ -23,8 +23,8 @@ canvas.gl{display:block;width:100vw!important;height:100vh!important;image-rende
 #rot{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:#070707;color:#b9b9b4;font:16px "Ubuntu Mono",Menlo,monospace;padding:30px;white-space:pre-wrap}
 @media (orientation:portrait){body.mobile #rot{display:flex}}
 /* bouton d'action posé sur l'objet (porte, sortie) */
-#pr{position:fixed;z-index:5;display:none;transform:translate(-50%,-100%);font:22px/1 "VT323",monospace;letter-spacing:.06em;color:#ecece6;text-transform:uppercase;background:rgba(0,0,0,.55);border:1px solid rgba(236,236,230,.35);padding:5px 10px 4px;white-space:nowrap;text-shadow:0 0 6px rgba(255,255,255,.25);pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#pr.on{display:block}#pr kbd{font:inherit;color:#0a0a0a;background:#ecece6;padding:0 5px;margin-right:8px}
+#pr{position:fixed;z-index:5;display:none;transform:translate(-50%,-100%);font:clamp(30px,3.4vw,44px)/1 "VT323",monospace;letter-spacing:.06em;color:#ecece6;text-transform:uppercase;background:rgba(0,0,0,.55);border:1px solid rgba(236,236,230,.35);padding:10px 22px 8px;min-width:6em;text-align:center;white-space:nowrap;text-shadow:0 0 6px rgba(255,255,255,.25);pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pr.on{display:block}#pr kbd{font:inherit;color:#0a0a0a;background:#ecece6;padding:0 8px;margin-right:12px}
 #touch{position:fixed;inset:0;z-index:4;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #touch.on{display:block}
 #joy{position:absolute;left:22px;bottom:22px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25)}
@@ -321,8 +321,17 @@ function crown(g, cx, cy, rx, ry, cols, n, a, b) {
 }
 // ================= materials (registry: real / maquette)
 const reg = [];
-const SNAP = { value: new THREE.Vector2(640, 360) };
-function snapify(m) { m.onBeforeCompile = sh => { sh.uniforms.uSnap = SNAP; sh.vertexShader = 'uniform vec2 uSnap;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  if (gl_Position.w > .01) gl_Position.xy = floor(gl_Position.xy / gl_Position.w * uSnap + .5) / uSnap * gl_Position.w;'); }; return m; }
+const SNAP = { value: new THREE.Vector2(640, 360) }, GLI = { value: new THREE.Vector3(0, 0, 0) }, AFF = { value: 0 };   // AFF : textures affines (étape 3)   // GLI : sabotage des sommets (x = arrachement, y = graine, z = effondrement)
+// style PS1 : sommets calés sur une grille grossière (ils tremblent) + textures « affines » qui ondulent, sans correction de perspective
+function snapify(m) { m.onBeforeCompile = sh => { sh.uniforms.uSnap = SNAP; sh.uniforms.uGl = GLI; sh.uniforms.uAff = AFF;
+  sh.vertexShader = 'uniform vec2 uSnap; uniform vec3 uGl;\nvarying vec2 vAffUv; varying float vAffW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+  if (gl_Position.w > .01) gl_Position.xy = floor(gl_Position.xy / gl_Position.w * uSnap + .5) / uSnap * gl_Position.w;
+  if (uGl.x > 0.) { float hh = fract(sin(dot(position.xyz + uGl.y, vec3(12.9898, 78.233, 37.719))) * 43758.5453); if (hh < uGl.x * 4.) gl_Position.xy += vec2(fract(hh * 91.7) * 2. - 1., fract(hh * 37.3) * 2. - 1.) * gl_Position.w * (1.5 + 10. * fract(hh * 13.1)); }
+  if (uGl.z > 0. && gl_Position.w > .01) gl_Position.xy = floor(gl_Position.xy / gl_Position.w * uGl.z + .5) / uGl.z * gl_Position.w;
+  #ifdef USE_MAP
+  vAffUv = vMapUv * gl_Position.w; vAffW = gl_Position.w;
+  #endif`);
+  sh.fragmentShader = 'uniform float uAff; varying vec2 vAffUv; varying float vAffW;\n' + sh.fragmentShader.replace('#include <map_fragment>', THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, mix( vMapUv, vAffUv / max( vAffW, 1e-3 ), uAff ) )')); }; return m; }
 function M(Rr, Q, o = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: o.rough ?? .9, metalness: o.metal ?? 0, side: o.side ?? THREE.FrontSide, alphaTest: o.alpha ?? 0, flatShading: true });
   if (o.po) { m.polygonOffset = true; m.polygonOffsetFactor = -o.po; m.polygonOffsetUnits = -o.po; }
@@ -911,7 +920,9 @@ for (let x = B.x0; x <= B.x1; x += MOBILE ? 18 : 8) { mist(x + R(-3, 3), B.z0 + 
 for (let z = B.z0; z <= B.z1; z += MOBILE ? 18 : 8) { mist(B.x0 + R(1, 4), z + R(-3, 3), R(25, 40), .5); mist(B.x1 - R(1, 4), z + R(-3, 3), R(25, 40), .5); }
 for (let i = 0; i < (MOBILE ? 6 : 22); i++) { const x = R(B.x0 + 5, B.x1 - 5), z = R(B.z0 + 5, B.z1 - 5); mist(x, z, R(12, 20), .16); }
 const ENV = {
-  ps2: { top: 0x1a2232, bot: 0x3c4554, fog: 0x363e4a, near: 4, far: 46, hs: 0x8a9ab4, hg: 0x22261a, hi: .85, sc: 0xc4d4ec, si: .95, sp: [60, 120, 90], exp: 1.2, lc: 0xffbf70, li: 42, mist: 0x66707e },
+  aube: { top: 0xc98aa6, bot: 0xffb27a, fog: 0xd89a86, near: 6, far: 62, hs: 0xffd3bd, hg: 0x4a3a32, hi: 1.05, sc: 0xffb07a, si: 1.6, sp: [130, 28, -50], exp: 1.12, lc: 0xffc890, li: 6, mist: 0xf2c2ac },   // début de journée : ciel orange-rose
+  soir: { top: 0x2b1a36, bot: 0xb84f1e, fog: 0x5c2e22, near: 4, far: 52, hs: 0xd0844f, hg: 0x2a1a14, hi: .8, sc: 0xff7a30, si: 1.15, sp: [-140, 16, 40], exp: 1.15, lc: 0xffb060, li: 30, mist: 0x8c4a33 },        // fin de journée : orange sombre
+  nuit: { top: 0x1a2232, bot: 0x3c4554, fog: 0x363e4a, near: 4, far: 46, hs: 0x8a9ab4, hg: 0x22261a, hi: .85, sc: 0xc4d4ec, si: .95, sp: [60, 120, 90], exp: 1.2, lc: 0xffbf70, li: 42, mist: 0x66707e },
 };
 let MODE = 'ps2', REAL = true, dirty = true;   // bêta : version PS2 uniquement
 function applyMode() {
@@ -920,7 +931,7 @@ function applyMode() {
     if (r.m.emissive) { r.m.emissive.set(s.e ?? 0); r.m.emissiveIntensity = s.ei ?? 1; r.m.emissiveMap = s.em || null; }
     r.m.needsUpdate = true;
   }
-  const e = ENV[MODE];
+  const e = ENV[CUR.env];
   skyMat.uniforms.top.value.set(e.top); skyMat.uniforms.bot.value.set(e.bot);
   scene.fog.color.set(e.fog); scene.fog.near = e.near; scene.fog.far = e.far; scene.background = new THREE.Color(e.fog);
   hemi.color.set(e.hs); hemi.groundColor.set(e.hg); hemi.intensity = e.hi;
@@ -962,7 +973,71 @@ function applyMode() {
     const g = new THREE.PlaneGeometry(sz, sz, 3, 3); g.rotateX(-Math.PI / 2); g.rotateY(R(0, 6.283)); const p = g.attributes.position;
     for (let k = 0; k < p.count; k++) p.setY(k, hRender(px + p.getX(k), pz + p.getZ(k)) + .05 + i * .0004);
     const m = new THREE.Mesh(g, lm); m.position.set(px, 0, pz); add(m, false); } }
-const START = { x: 85.5, y: 0, z: 38, yaw: Math.PI / 2 };   // départ : tout en haut de la pente entre le tram et le parc
+// ================= SABOTAGE : la 3D elle-même est cassée par moments (pas un filtre par-dessus)
+// sommets arrachés, maillage qui s'effondre, textures échangées entre objets, objets qui passent à travers les murs,
+// fil de fer, UV brouillées, plan de coupe de la caméra qui ouvre les murs. Plus on joue, plus ça arrive.
+const SAB = { t: 0, next: 14 + Math.random() * 10, left: 0, undo: [], playT: 0 }, TRAMGL = { on: false, x: 0, y: 0, z: 0 };
+const SAB_BIG = () => [MAT.facE, MAT.tiles, MAT.conc, MAT.asph, MAT.grass, MAT.gable, MAT.slats, MAT.graf, MAT.pave, MAT.stone, MAT.rez, MAT.frame, MAT.metal, MAT.garage, MAT.door, MAT.leaf];   // les grandes surfaces, celles qu'on voit
+const sabMats = () => Math.random() < .8 ? SAB_BIG() : reg.map(r => r.m).filter(m => m.isMeshStandardMaterial);
+const sabPick = (a, n) => { const c = a.slice(), o = []; while (o.length < n && c.length) o.push(c.splice((Math.random() * c.length) | 0, 1)[0]); return o; };
+const SAB_EV = [
+  () => { GLI.value.x = .01 + Math.random() * .04; GLI.value.y = Math.random() * 100; const iv = setInterval(() => { GLI.value.y = Math.random() * 100; dirty = true; }, 90); return () => { clearInterval(iv); GLI.value.x = 0; }; },   // sommets arrachés
+  () => { GLI.value.z = [2, 3, 5, 8][(Math.random() * 4) | 0]; return () => { GLI.value.z = 0; }; },                                                                          // maillage qui s'effondre en gros blocs
+  () => { const ms = sabPick(sabMats().filter(m => m.map), 8), maps = ms.map(m => m.map); ms.forEach((m, i) => { m.map = maps[(i + 1) % maps.length]; }); return () => ms.forEach((m, i) => { m.map = maps[i]; }); },   // textures échangées
+  () => { const ms = sabPick(sabMats(), 4); ms.forEach(m => { m.depthTest = false; }); return () => ms.forEach(m => { m.depthTest = true; }); },                               // objets visibles à travers tout
+  () => { const ms = sabPick(sabMats(), 5); ms.forEach(m => { m.wireframe = true; }); return () => ms.forEach(m => { m.wireframe = false; }); },                               // fil de fer
+  () => { const ts = sabPick([...new Set(sabMats().map(m => m.map).filter(Boolean))], 6), sv = ts.map(t => [t.repeat.clone(), t.offset.clone()]);
+          ts.forEach(t => { t.repeat.set(.05 + Math.random() * 9, .05 + Math.random() * 9); t.offset.set(Math.random(), Math.random()); }); return () => ts.forEach((t, i) => { t.repeat.copy(sv[i][0]); t.offset.copy(sv[i][1]); }); },   // UV brouillées
+  () => { camera.near = 3 + Math.random() * 7; camera.updateProjectionMatrix(); return () => { camera.near = .1; camera.updateProjectionMatrix(); }; },                        // les murs s'ouvrent devant toi
+];
+function sabClear() { for (const u of SAB.undo) u(); SAB.undo = []; SAB.left = 0; dirty = true; }
+function sabStart() { const n = Math.random() < .55 ? 2 + (Math.random() < .4 ? 1 + (Math.random() < .3 ? 1 : 0) : 0) : 1; for (const e of sabPick(SAB_EV, n)) SAB.undo.push(e()); SAB.left = .3 + Math.random() * (Math.random() < .35 ? 6 : 2); dirty = true; }
+function sabTick(dt) {
+  if (!playing) return; SAB.playT += dt;
+  if (SAB.left > 0) { SAB.left -= dt; if (SAB.left <= 0) { sabClear(); const k = Math.min(1, SAB.playT / 600); SAB.next = SAB.playT + (22 - 16 * k) * (.3 + Math.random()); } }   // de plus en plus fréquent
+  else if (SAB.playT >= SAB.next) sabStart();
+}
+// sabotage permanent : les rambardes roses se voient à travers les murs, partout
+// sabotages en plus : des morceaux du monde sautent, s'écrasent, disparaissent ; arbres à l'envers ; textures manquantes (magenta) ; le monde coupé au loin ; tremblement énorme
+const REGM = new Set(reg.map(r => r.m)), _sv = new THREE.Vector3();
+const sabMeshes = () => scene.children.filter(o => { if (!o.isMesh || !o.geometry || !REGM.has(o.material) || o.material === MAT.grass) return false; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); _sv.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld); return _sv.distanceTo(camera.position) < g.boundingSphere.radius + 30; });   // ce qui est autour du joueur
+const sabSprites = () => scene.children.filter(o => o.isSprite && o.position.distanceTo(camera.position) < 40 && Math.random() < .7);
+const moveBack = os => { const sv = os.map(o => [o.position.clone(), o.rotation.clone(), o.scale.clone(), o.visible]); return () => os.forEach((o, i) => { o.position.copy(sv[i][0]); o.rotation.copy(sv[i][1]); o.scale.copy(sv[i][2]); o.visible = sv[i][3]; o.updateMatrix(); }); };
+SAB_EV.push(
+  () => { const os = sabPick(sabMeshes(), 3 + (Math.random() * 4 | 0)), u = moveBack(os); os.forEach(o => { o.position.x += (Math.random() - .5) * 6; o.position.y += (Math.random() - .3) * 4; o.position.z += (Math.random() - .5) * 6; o.rotation.y += (Math.random() - .5) * .3; o.updateMatrix(); }); return u; },   // des morceaux du monde sautent de place
+  () => { const os = sabPick(sabMeshes(), 2 + (Math.random() * 3 | 0)), u = moveBack(os); os.forEach(o => { if (Math.random() < .5) o.scale.y = .03 + Math.random() * .2; else o.scale.set(1 + Math.random() * 2, 1 + Math.random() * 3, 1); o.updateMatrix(); }); return u; },   // écrasés ou étirés
+  () => { const os = sabPick(sabMeshes(), 4 + (Math.random() * 6 | 0)), u = moveBack(os); os.forEach(o => { o.visible = false; }); return u; },                                    // des trous dans le monde
+  () => { const ss = sabSprites(), sv = ss.map(s => [s.scale.clone(), s.position.y]); ss.forEach(s => { const r = Math.random(); if (r < .3) s.scale.y *= 3.5; else if (r < .55) s.scale.y *= .12; else if (r < .8) s.scale.x *= 4 + Math.random() * 4; else s.position.y += 4 + Math.random() * 8; }); return () => ss.forEach((s, i) => { s.scale.copy(sv[i][0]); s.position.y = sv[i][1]; }); },   // arbres étirés, écrasés, ou qui flottent en l'air
+  () => { const ms = sabPick(SAB_BIG(), 2 + (Math.random() * 3 | 0)), sv = ms.map(m => [m.map, m.color.getHex()]); ms.forEach(m => { m.map = null; m.color.set(Math.random() < .7 ? 0xff00ff : 0x000000); m.needsUpdate = true; }); return () => ms.forEach((m, i) => { m.map = sv[i][0]; m.color.setHex(sv[i][1]); m.needsUpdate = true; }); },   // textures manquantes
+  () => { const f = camera.far; camera.far = 8 + Math.random() * 14; camera.updateProjectionMatrix(); return () => { camera.far = f; camera.updateProjectionMatrix(); }; },          // le monde est coupé au loin
+  () => { const sv = SNAP.value.clone(); SNAP.value.set(24 + Math.random() * 40, 14 + Math.random() * 24); return () => SNAP.value.copy(sv); },                                      // tremblement énorme des sommets
+  () => { TRAMGL.on = true; TRAMGL.x = P.x + (Math.random() - .5) * 20; TRAMGL.y = P.y + Math.random() * 3; TRAMGL.z = P.z + (Math.random() - .5) * 20; return () => { TRAMGL.on = false; }; },   // le tram apparaît n'importe où
+);
+// sabotages permanents, pour que tout le monde les remarque
+
+window.__sab = { now: () => { SAB.next = SAB.playT; } };
+// ================= ÉTAPES DU RÊVE : un ancien étudiant (promo 2013) revit sa journée à l'ēracom.
+// 1 = début de journée (ciel orange-rose), 2 = fin de journée (orange sombre), 3 = la version cassée (nuit, PS1, sabotage, tremblements, musique)
+const STAGES = [
+  null,
+  { env: 'aube', comp: 'ps2', clock: 7 * 60 + 50, act: 'Aller en cours', bug: false },
+  { env: 'soir', comp: 'ps2', clock: 17 * 60 + 40, act: 'Fin des cours', bug: false },
+  { env: 'nuit', comp: 'ps1', clock: 23 * 60 + 57, act: 'Ne te trompe pas', bug: true },
+];
+let PHASE = 1, CUR = STAGES[1], NEXT = 0;
+function setPhase(n) {
+  PHASE = n; CUR = STAGES[n];
+  AFF.value = CUR.bug ? .95 : 0;                                   // textures qui ondulent
+  MAT.rose.depthTest = !CUR.bug;                                   // rambardes visibles à travers les murs
+  MAT.slats.side = CUR.bug ? THREE.BackSide : THREE.FrontSide;     // Arsenic retourné
+  sabClear(); GLI.value.set(0, 0, 0); SAB.playT = 0; SAB.next = 14 + Math.random() * 10;
+  applyMode(); onResize();
+  clockMin = CUR.clock; clockAcc = 0; hh.textContent = Math.floor(clockMin / 60) + ':' + String(clockMin % 60).padStart(2, '0');
+  document.getElementById('actT').textContent = CUR.act;
+  P.x = START.x; P.z = START.z; P.y = hWalk(P.x, P.z); P.vy = 0; camera.rotation.set(0, START.yaw, 0);
+  dirty = true;
+}
+const START = { x: 83.5, y: 0, z: 38, yaw: Math.PI / 2 };   // départ : tout en haut de la pente entre le tram et le parc
 const P = { x: START.x, y: 0, z: START.z, vy: 0, on: true };
 camera.rotation.set(0, START.yaw, 0);
 const controls = new PointerLockControls(camera, renderer.domElement);
@@ -987,6 +1062,7 @@ const START_SCREEN = () => term([
   ['dim', ts() + 'Command line: BOOT_IMAGE=/vmlinuz root=/dev/parc ro quiet'],
   ['dim', ts() + 'ACPI: bâtiment ēracom détecté, 6 étages, 12 travées'],
   ['dim', ts() + 'tram: voie 1 en service'],
+  okL('Started reve.service (ancien étudiant, promo 2013).'),
   okL('Started Brouillard.'), okL('Mounted /parc.'), okL('Mounted /arsenic.'), okL('Reached target Bassin.'),
   okL('Started Lampadaires.'), okL('Reached target Tram.'),
   ['', '         Starting Lundi 26 août 2013, 7:50…'],
@@ -999,12 +1075,16 @@ function endGame(kind) {
   ENDED = true; playing = false; drag = false; showHUD(false); prEl.classList.remove('on'); touchUI.classList.remove('on'); audioPause();
   if (controls.isLocked) controls.unlock();
   const t = Math.floor(clockMin / 60) + ':' + String(clockMin % 60).padStart(2, '0');
-  if (kind === 'out') term([['dim', 'eracom@lausanne:~$ ./sortir'], ['', t + '  tu quittes l’ēracom.'], ['', 'les cours commencent sans toi.'], ['r', 'absence non excusée enregistrée.'], ['dim', 'Segmentation fault (core dumped)'], ['w', ''], ['w', 'GAME OVER']],
-    'eracom@lausanne:~$ ', MOBILE ? 'touche l’écran pour recommencer' : 'clique pour recommencer', 230);
-  else term([['dim', 'eracom@lausanne:~$ ./entrer'], ['', t + '  porte ouverte.'], ['ok', '[  OK  ] présence enregistrée.'], ['', 'bonne journée.'], ['w', ''], ['w', 'FIN DE LA DÉMO']],
-    'eracom@lausanne:~$ ', MOBILE ? 'touche l’écran pour recommencer' : 'clique pour recommencer', 230);
+  if (kind === 'out') term([['dim', 'reve@eracom:~$ ./sortir'], ['', t + '  tu quittes l’ēracom.'], ['', 'les cours continuent sans toi.'], ['r', 'mauvais choix. le souvenir se referme.'], ['dim', 'Segmentation fault (core dumped)'], ['w', ''], ['w', 'GAME OVER']],
+    'reve@eracom:~$ ', MOBILE ? 'touche l’écran pour recommencer le rêve' : 'clique pour recommencer le rêve', 230);
+  else if (PHASE < 3) { NEXT = PHASE + 1; term(PHASE === 1
+      ? [['dim', 'reve@eracom:~$ ./entrer'], ['', t + '  porte ouverte.'], ['ok', '[  OK  ] présence enregistrée.'], ['dim', '         la journée passe…'], ['ok', '[  OK  ] souvenir 1/3 terminé.'], ['', 'chargement : fin de journée, 17:40']]
+      : [['dim', 'reve@eracom:~$ ./entrer'], ['', t + '  l’école est presque vide.'], ['ok', '[  OK  ] souvenir 2/3 terminé.'], ['r', '[FAILED] souvenir 3/3 : données corrompues.'], ['dim', '         chargement quand même…']],
+      'reve@eracom:~$ ', MOBILE ? 'touche l’écran pour continuer' : 'clique pour continuer', 260); }
+  else term([['dim', 'reve@eracom:~$ ./entrer'], ['', t + '  porte ouverte.'], ['ok', '[  OK  ] tu ne t’es pas trompé.'], ['', 'le rêve s’arrête là pour l’instant.'], ['w', ''], ['w', 'FIN DE LA DÉMO']],
+    'reve@eracom:~$ ', MOBILE ? 'touche l’écran pour recommencer le rêve' : 'clique pour recommencer le rêve', 230);
 }
-function restart() { ENDED = false; P.x = START.x; P.z = START.z; P.y = hWalk(P.x, P.z); P.vy = 0; camera.rotation.set(0, START.yaw, 0); clockMin = 7 * 60 + 50; clockAcc = 0; hh.textContent = '7:50'; }
+function restart() { ENDED = false; NEXT = 0; setPhase(1); }
 let playing = false, drag = false, dragging = false;
 function fallback() { if (controls.isLocked) return; drag = true; playing = true; ov.classList.add('hide'); }
 const touchUI = document.getElementById('touch');
@@ -1012,12 +1092,15 @@ const touchUI = document.getElementById('touch');
 const AUD = { el: null, ok: false };
 window.__audio = AUD;
 // élément <audio> : marche aussi en ouvrant le fichier en local, sur Firefox, Safari et mobile
-// pas de musique de fond : on débloque seulement les sons des flashs au premier geste (nécessaire sur iPhone)
+// musique d'ambiance seulement à l'étape 3 ; les sons des flashs sont débloqués au premier geste (nécessaire sur iPhone)
+const BGM = new Audio('assets/ambiance.mp3'); BGM.loop = true; BGM.preload = 'auto'; const BGM_VOL = .28; BGM.volume = BGM_VOL;
+function bgmPlay() { if (!CUR.bug) { try { BGM.pause(); } catch (e) {} return; } try { const pr = BGM.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} }
 function audioStart() {
+  bgmPlay();
   if (AUD.ok) return; AUD.ok = true;
   for (const s of SUBS) { try { s.a.muted = true; const pr = s.a.play(); if (pr && pr.then) pr.then(() => { s.a.pause(); s.a.currentTime = 0; s.a.muted = false; }).catch(() => { s.a.muted = false; }); else { s.a.pause(); s.a.muted = false; } } catch (e) {} }
 }
-function audioPause() { hideSub(); }
+function audioPause() { hideSub(); sabClear(); try { BGM.pause(); } catch (e) {} }
 // ---- images subliminales : la première après environ 1 min de jeu, puis à un rythme irrégulier (parfois 2 ou 3 à la suite, parfois une longue pause), 1 à 2 s chacune avec son son
 const SUBS = [['sub1', 'sub3'], ['sub2', 'sub2'], ['sub3', 'sub4'], ['sub4', 'sub1']].map(([i, sn]) => { const im = new Image(); im.src = 'assets/' + i + '.jpg'; const a = new Audio('assets/' + sn + '.mp3'); a.preload = 'auto'; a.volume = .9; return { im, a }; });
 const subEl = document.getElementById('sub'), subC = subEl.querySelector('canvas');
@@ -1072,17 +1155,17 @@ addEventListener('mousedown', e => { if (controls.isLocked && e.button === 0) { 
 // ---- interactions : un bouton apparaît sur l'objet quand on s'approche (portes = entrer, escaliers / haut de la route = partir → game over)
 const prEl = document.getElementById('pr');
 const INTER = [
-  { p: new THREE.Vector3(13.5, 1.6, 6.75), r: 3.2, label: 'entrer', act: () => endGame('in') },                 // entrée principale
-  { p: new THREE.Vector3(-10.3, LOW + 1.3, -29.5), r: 2.8, label: 'entrer', act: () => endGame('in') },          // porte du -1
-  { p: new THREE.Vector3(-10.3, LOW + 1.3, 29.5), r: 2.8, label: 'entrer', act: () => endGame('in') },           // porte du -1 côté tram
-  { p: new THREE.Vector3((GX0 + GX1) / 2, GA + 1.4, 45.2), r: 2.6, label: 'partir', act: () => endGame('out') },   // escalier sous le tram
-  { p: new THREE.Vector3(87.2, 1.4, 22.1), r: 2.6, label: 'partir', act: () => endGame('out') },                  // escalier du parc
-  { p: new THREE.Vector3(88, 6, 38.5), r: 2.4, label: 'partir', act: () => endGame('out') },                      // haut de la route, à côté du tram
+  { p: new THREE.Vector3(13.5, 1.6, 6.75), r: 5.5, label: 'entrer', act: () => endGame('in') },                 // entrée principale
+  { p: new THREE.Vector3(-10.3, LOW + 1.3, -29.5), r: 4.8, label: 'entrer', act: () => endGame('in') },          // porte du -1
+  { p: new THREE.Vector3(-10.3, LOW + 1.3, 29.5), r: 4.8, label: 'entrer', act: () => endGame('in') },           // porte du -1 côté tram
+  { p: new THREE.Vector3((GX0 + GX1) / 2, GA + 1.4, 45.2), r: 4.2, label: 'partir', act: () => endGame('out') },   // escalier sous le tram
+  { p: new THREE.Vector3(87.2, 1.4, 22.1), r: 4.5, label: 'partir', act: () => endGame('out') },                  // escalier du parc
+  { p: new THREE.Vector3(88, 6, 38.5), r: 3.4, label: 'partir', act: () => endGame('out') },                      // haut de la route, à côté du tram
 ];
 let interCur = null; const _pv = new THREE.Vector3();
 function interTick() {
   interCur = null;
-  if (playing && !ENDED) { let best = 1e9; for (const it of INTER) { const d = Math.hypot(it.p.x - P.x, it.p.z - P.z); if (d < it.r && d < best && Math.abs(it.p.y - P.y - 1.4) < 4) { best = d; interCur = it; } } }
+  if (playing && !ENDED) { let best = 1e9; for (const it of INTER) { const d = Math.hypot(it.p.x - P.x, it.p.z - P.z); if (d < it.r && d < best && Math.abs(it.p.y - P.y - 1.4) < 5) { best = d; interCur = it; } } }
   if (!interCur) { prEl.classList.remove('on'); return; }
   _pv.copy(interCur.p).project(camera);
   if (_pv.z > 1 || Math.abs(_pv.x) > 1.2 || Math.abs(_pv.y) > 1.2) { prEl.classList.remove('on'); interCur = null; return; }
@@ -1103,7 +1186,7 @@ function hudTick(dt, moving) {
 }
 function startMobile() { audioStart(); showHUD(true); playing = true; ov.classList.add('hide'); touchUI.classList.add('on'); try { document.documentElement.requestFullscreen?.().catch(() => {}); screen.orientation?.lock?.('landscape').catch(() => {}); } catch (e) {} }
 function lock() { if (MOBILE) return startMobile(); audioStart(); showHUD(true); try { const p = renderer.domElement.requestPointerLock(); if (p && p.catch) p.catch(fallback); } catch (e) { fallback(); } setTimeout(() => { if (!controls.isLocked) fallback(); }, 500); }
-ov.addEventListener('click', () => { if (ENDED) restart(); lock(); });
+ov.addEventListener('click', () => { if (NEXT) { const n = NEXT; NEXT = 0; ENDED = false; setPhase(n); } else if (ENDED) restart(); lock(); });
 renderer.domElement.addEventListener('pointerdown', e => { if (drag) { dragging = true; renderer.domElement.setPointerCapture(e.pointerId); } });
 addEventListener('pointerup', () => { dragging = false; });
 addEventListener('pointermove', e => { if (!drag || !dragging) return; camera.rotation.y -= e.movementX * .004; camera.rotation.x = clamp(camera.rotation.x - e.movementY * .004, -1.5, 1.5); });
@@ -1134,13 +1217,14 @@ const joy = { x: 0, y: 0, id: null, ox: 0, oy: 0 }, look = { id: null, x: 0, y: 
   const end = e => { for (const t of e.changedTouches) { if (t.identifier === joy.id) { joy.id = null; joy.x = joy.y = 0; setKnob(); } if (t.identifier === look.id) { if (performance.now() - look.t < 250 && Math.hypot(t.clientX - look.sx, t.clientY - look.sy) < 12) grab(); look.id = null; } /* petit tap à droite = main */ if (t.target.id === 'tJump') { keys.Space = false; t.target.classList.remove('act'); } } };
   touchUI.addEventListener('touchend', end); touchUI.addEventListener('touchcancel', end);
 }
-addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space') e.preventDefault(); if (e.code === 'Escape' && drag) { drag = false; playing = false; PAUSE_SCREEN(); audioPause(); } if (e.code === 'KeyE') { if (!interAct()) grab(); } if (e.code === 'KeyR' && playing) restart(); });
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space') e.preventDefault(); if (e.code === 'Escape' && drag) { drag = false; playing = false; PAUSE_SCREEN(); audioPause(); } if (e.code === 'KeyE') { if (!interAct()) grab(); } if (e.code === 'KeyR' && playing) { P.x = START.x; P.z = START.z; P.y = hWalk(P.x, P.z); P.vy = 0; camera.rotation.set(0, START.yaw, 0); } });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 // rendu « PS2 » : image interne en 448 lignes, couleurs 15 bits tramées, léger halo lumineux
 // compression d'image pour toutes les versions : basse résolution, blocs 8×8, chroma sous-échantillonnée, couleurs réduites tramées
 const COMP = {
-  ps2:  { h: 288, bits: 15, chroma: 1, blk: 0, bloom: 1.1, sat: 1.15, snap: [256, 144] },   // plus d'effet bitmap : ni blocs 8×8, ni sous-échantillonnage des couleurs, ni tramage
+  ps2:  { h: 288, bits: 15, chroma: 1, blk: 0, bloom: 1.1, sat: 1.15, snap: [256, 144] },
+  ps1:  { h: 224, bits: 15, chroma: 1, blk: 0, bloom: .35, sat: 1.12, snap: [160, 120] },   // étape 3 : PS1 brut   // plus d'effet bitmap : ni blocs 8×8, ni sous-échantillonnage des couleurs, ni tramage
 };
 const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
 const postMat = new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: rt.texture }, res: { value: new THREE.Vector2(2, 2) }, bits: { value: 31 }, chroma: { value: 2 }, blk: { value: .3 }, bloom: { value: 0 }, sat: { value: 1 } },
@@ -1174,7 +1258,7 @@ const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 
 postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
 function onResize() {
   camera.aspect = innerWidth / innerHeight;
-  const cp = COMP[MODE], h = Math.round(cp.h * (MOBILE ? .8 : 1)), w = Math.round(h * innerWidth / innerHeight);
+  const cp = COMP[CUR.comp], h = Math.round(cp.h * (MOBILE ? .8 : 1)), w = Math.round(h * innerWidth / innerHeight);
   rt.setSize(w, h); renderer.setSize(w, h, false); dirty = true; const u = postMat.uniforms; u.res.value.set(w, h); u.bits.value = cp.bits; u.chroma.value = cp.chroma; u.blk.value = cp.blk; u.bloom.value = cp.bloom; u.sat.value = cp.sat;
   SNAP.value.set(cp.snap[0], cp.snap[1]);
   camera.fov = MODE === 'ps2' ? 62 : 70; camera.updateProjectionMatrix();
@@ -1245,8 +1329,25 @@ function update(dt) {
   scene.traverse(o => { if (!kept(o) && o !== scene) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
   renderer.shadowMap.autoUpdate = false;
 }
-applyMode();
+applyMode(); document.getElementById('actT').textContent = CUR.act;
 START_SCREEN();
+// tremblements de caméra « plein stress » : main qui tremble en continu, cœur qui cogne, sursauts au hasard ; plus fort en courant, pendant les bugs et les flashs
+const SHK = { jolt: 0, next: 3, p: new THREE.Vector3(), r: new THREE.Euler() };
+function shakeOn(dt) {
+  if (!playing || !CUR.bug) return false;
+  const t = time, runs = keys.ShiftLeft || keys.ShiftRight || runT || (joy.id !== null && Math.hypot(joy.x, joy.y) > .92);
+  const st = 1 + (runs ? .8 : 0) + (SAB.left > 0 ? 1.6 : 0) + (subCur ? 2 : 0);
+  SHK.next -= dt; if (SHK.next <= 0) { SHK.jolt = .6 + Math.random() * .8; SHK.next = 2 + Math.random() * 7; } SHK.jolt = Math.max(0, SHK.jolt - dt * 2.2);
+  const n = (a, b, c) => Math.sin(t * a) * .5 + Math.sin(t * b + 1.3) * .3 + Math.sin(t * c + 4.1) * .2;
+  const beat = Math.pow(Math.max(0, Math.sin(t * 8.2)), 12) + .6 * Math.pow(Math.max(0, Math.sin(t * 8.2 - 1.1)), 12);   // battement de cœur
+  const a = .0045 * st, j = SHK.jolt * SHK.jolt;
+  SHK.p.copy(camera.position); SHK.r.copy(camera.rotation);
+  camera.rotation.x += n(7.1, 13.3, 23.7) * a + (Math.random() - .5) * .012 * j + beat * .0035 * st;
+  camera.rotation.y += n(5.3, 11.9, 19.1) * a + (Math.random() - .5) * .016 * j;
+  camera.rotation.z += n(3.7, 9.1, 17.3) * a * 1.4 + (Math.random() - .5) * .02 * j;
+  camera.position.y += beat * .012 * st + n(9.7, 15.1, 27.3) * .006 * st;
+  return true;
+}
 const clock = new THREE.Clock(); let time = 0, acc = 0;
 addEventListener('visibilitychange', () => { clock.getDelta(); dirty = true; });
 const FPS = 30;   // le jeu tourne à 30 images/s (style console), et ne dessine rien quand il est en pause
@@ -1255,12 +1356,15 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(acc, .1); acc = 0;
   if (!playing && !dirty) return;
   dirty = false; time += dt;
-  update(dt); hudTick(dt, playing && moving); subTick(dt); interTick();
+  update(dt); hudTick(dt, playing && moving); subTick(dt); interTick(); if (CUR.bug) sabTick(dt);
   const d = time * 14, pass = Math.floor(d / 420), f = (d % 420) - 210;
   tram.position.x = pass % 2 ? -f - 14 : f; tram.position.z = pass % 2 ? 43.5 : 46.5;
+  if (TRAMGL.on) tram.position.set(TRAMGL.x, TRAMGL.y, TRAMGL.z);   // sabotage : le tram se téléporte
   sky.position.copy(camera.position);
   for (const m of mists) m.material.opacity = m.userData.op * clamp((m.position.distanceTo(camera.position) - 6) / 18, 0, 1);
+  const shk = shakeOn(dt);
   renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  if (shk) { camera.position.copy(SHK.p); camera.rotation.copy(SHK.r); }
 });
 
 } catch (e) { console.error(e); const t = document.getElementById('bsT'), h = document.getElementById('bsH'); if (t) { t.textContent = 'kernel panic: '; h.textContent = String(e && e.message || e); document.getElementById('ov').classList.remove('hide'); } }
