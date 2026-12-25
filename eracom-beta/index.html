@@ -1062,66 +1062,119 @@ for (const o of scene.children.slice()) if ((o.isSprite || (o.isMesh && (o.mater
 function walkInTick() {
   if (!playing || ENDED) return;
   if (!ZONE) { if ((P.x > 13.3 && P.x < 14.4 && P.z > 3.4 && P.z < 10.1 && P.y < 1.5) || (P.x < -10.2 && P.x > -11.2 && Math.abs(Math.abs(P.z) - 29.5) < 1.3 && P.y < LOW + 1.5)) enterZone(1); }
-  else if (P.x > 8.8 && P.z > 3.4 && P.z < 10.1) enterZone(0);
+  else if (FL === 0 && P.x > 8.8 && P.z > 3.4 && P.z < 10.1) enterZone(0);
 }
 function doorTick(dt) { for (const d of AUTODOOR) { const dist = Math.hypot(P.x - d.x, P.z - d.zc), t = clamp((5 - dist) / 2.5, 0, 1); d.o = (d.o || 0) + (t - (d.o || 0)) * Math.min(1, dt * 5); d.m.position.z = d.z0 - d.sd * d.o * d.w * .5; } }
 // ================= ZONE INTÉRIEURE : le rez-de-chaussée est une scène à part (on n'affiche jamais la carte et la pièce en même temps)
 const inScene = new THREE.Scene(); inScene.background = new THREE.Color(0x0c0c0e); inScene.fog = new THREE.Fog(0x0c0c0e, 20, 75);
 inScene.add(new THREE.HemisphereLight(0xfff2e2, 0x3a3630, 1.15)); { const d = new THREE.DirectionalLight(0xffffff, .55); d.position.set(12, 20, 6); inScene.add(d); }
-const INC = [], icol = (a, b, c, d, e, f) => INC.push({ minX: a, maxX: b, minY: c, maxY: d, minZ: e, maxZ: f });
-function IB(w, h, d, mat, x, y, z, o = {}) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z); inScene.add(m); if (o.collide) icol(x - w / 2, x + w / 2, y, y + h, z - d / 2, z + d / 2); return m; }
+const icol = (a, b, c, d, e, f) => TC.push({ minX: a, maxX: b, minY: c, maxY: d, minZ: e, maxZ: f });
 const WIN = M({ c: 0x000000, e: 0xffb08a, ei: 1 }, { c: 0x000000, e: 0xffb08a, ei: 1 });
-{
-  {
-    const IM = M(0xd3cec6, 0xd3cec6), ID = M(0x77736d, 0x77736d), IF = M(0x8f8a82, 0x8f8a82), IS = M(0x121416, 0x121416), IG = M(0xc9d6dc, 0xc9d6dc, { alpha: 0 });
-    IG.transparent = true; IG.opacity = .28; IG.depthWrite = false;
-    const S = (geo, mat, x, y, z, g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = false; g.add(m); return m; };
-    const B = (w, h, d) => new THREE.BoxGeometry(w, h, d), C = (r, h, s = 12) => new THREE.CylinderGeometry(r, r, h, s);
-    // sol, plafond, murs intérieurs (la façade avant reste vitrée)
-    IB(19.6, .06, 63.6, IF, 0, -.035, 0); icol(-10, 10, -1, 0, -32, 32);   // plancher (au-dessus du socle, pas de scintillement)
-    IB(19.6, .04, 63.6, IM, 0, 4.12, 0);
-    IB(.2, 4.2, 64, IM, -9.85, 0, 0, { collide: true });
-    for (const z of [-31.85, 31.85]) IB(19.8, 4.2, .2, IM, 0, 0, z, { collide: true });
-    IB(.2, 4.2, 64, IM, 9.85, 0, 0, { collide: true });                                // façade avant vue de l'intérieur
-    for (let k = 0; k < 12; k++) { const zc = -27 + 4.5 * k + 2.25; if (zc > 3 && zc < 10.5) continue; IB(.03, 3, 3.9, WIN, 9.74, .5, zc); }   // vitres : lumière du dehors (couleur de l'étape)
-    IB(.04, 2.85, 7.1, IS, 9.73, .15, 6.75); IB(.06, .12, 7.3, ID, 9.72, 2.95, 6.75);                                                     // portes d'entrée (sortie)
-    // deux cages d'escalier, une à chaque bout ; les marches montent vers le côté entrée
-    for (const sd of [-1, 1]) {
-      const zw = sd * 26, zc = sd * 29.4;
-      IB(17.4, 4.2, .2, IM, 1.2, 0, zw, { collide: true });                          // cloison, ouverture côté façade arrière
-      for (let i = 0; i < 14; i++) { const h = (i + 1) * .29; IB(1, h, 2.6, IM, -5.5 + i, 0, zc, { collide: true }); }   // marches
-      IB(.06, 1, 2.6, ID, -6, 0, zc + sd * 1.33);                                    // limon
-    }
+// étages : chaque niveau est un groupe à part (un seul affiché à la fois) avec ses propres collisions
+const FLOORS = []; let FL = 0, TGT = null, TC = null;
+function IB(w, h, d, mat, x, y, z, o = {}) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z); TGT.add(m); if (o.collide) icol(x - w / 2, x + w / 2, y, y + h, z - d / 2, z + d / 2); return m; }
+function newFloor() { const g = new THREE.Group(); g.visible = false; inScene.add(g); const f = { g, cols: [] }; FLOORS.push(f); TGT = g; TC = f.cols; return f; }
+const IM = M(0xd3cec6, 0xd3cec6), ID = M(0x77736d, 0x77736d), IF = M(0x8f8a82, 0x8f8a82), IS = M(0x121416, 0x121416), IG = M(0xc9d6dc, 0xc9d6dc, { alpha: 0 });
+IG.transparent = true; IG.opacity = .28; IG.depthWrite = false;
+const CRT = M({ c: 0x0c1418, e: 0x2a5a6a, ei: .6 }, { c: 0x0c1418, e: 0x2a5a6a, ei: .6 });   // écrans allumés, lueur froide
+const ICE = M({ c: 0xd3cec6, e: 0x8a857d, ei: 1 }, { c: 0xd3cec6, e: 0x8a857d, ei: 1 });   // plafond : éclairé par les néons, pas noir
+const LP = M({ c: 0xffffff, e: 0xfff2dc, ei: 1.2 }, { c: 0xffffff, e: 0xfff2dc, ei: 1 });
+const RL = 45, RH = 6;                    // rez : demi-longueur, hauteur sous plafond
+// mur de façade vu de l'intérieur : même texture que la vitrine du rez dehors (même taille de carreaux)
+function rezWall(x, len, ry) { const g = new THREE.PlaneGeometry(len, 4.2), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * len / 54); const m = new THREE.Mesh(g, MAT.rez); m.position.set(x, 2.1, 0); m.rotation.y = ry; TGT.add(m); return m; }
+const S_ = (geo, mat, x, y, z, g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+const B_ = (w, h, d) => new THREE.BoxGeometry(w, h, d), C_ = (r, h, s = 12) => new THREE.CylinderGeometry(r, r, h, s);
+// escalier dans une cage au bout (sd = -1 / +1) ; monte vers le côté entrée (+x)
+function stairCage(sd, L, H) {
+  const zw = sd * (L - 6), zc = sd * (L - 2.6);
+  IB(17.4, H, .2, IM, 1.2, 0, zw, { collide: true });                                   // cloison, ouverture côté façade arrière
+  const n = Math.round(H / .3) - 1, run = Math.min(1, 16 / n);
+  for (let i = 0; i < n; i++) IB(run, (i + 1) * .3, 2.6, IM, -8 + run * (i + .5), 0, zc, { collide: true });
+  IB(.06, 1, 2.6, ID, -8, 0, zc + sd * 1.33);
+  return zc;
+}
+// ---------- REZ-DE-CHAUSSÉE
+newFloor();
+IB(19.6, .06, RL * 2 - .4, IF, 0, -.035, 0); icol(-10, 10, -1, 0, -RL, RL);
+IB(19.6, .04, RL * 2 - .4, ICE, 0, RH - .08, 0);
+for (const z of [-RL + .15, RL - .15]) IB(19.8, RH, .2, IM, 0, 0, z, { collide: true });
+// façade avant (entrée) : texture du rez + mur plein au-dessus
+IB(.2, RH, RL * 2, IM, 10.05, 0, 0, { collide: true }); rezWall(9.93, RL * 2, -Math.PI / 2); IB(.12, RH - 4.2, RL * 2, IM, 9.9, 4.2, 0);
+IB(.04, 2.85, 7.1, IS, 9.88, .15, 6.75); IB(.06, .12, 7.3, ID, 9.86, 2.95, 6.75);       // portes d'entrée (sortie)
+// mur du fond avec la réception enfoncée, juste en face de l'entrée
+{ const z0 = 2.25, z1 = 11.25, xb = -9.85, d = 4;
+  IB(.2, RH, z0 + RL, IM, xb, 0, (z0 - RL) / 2, { collide: true }); IB(.2, RH, RL - z1, IM, xb, 0, (z1 + RL) / 2, { collide: true });
+  IB(.2, RH, z1 - z0, IM, xb, 3.4, 6.75);                                                // linteau au-dessus de la niche
+  IB(.2, 3.4, z1 - z0 + .4, IM, xb - d, 0, 6.75, { collide: true });                     // fond de la niche
+  for (const z of [z0, z1]) IB(d, 3.4, .2, IM, xb - d / 2, 0, z, { collide: true });     // côtés
+  IB(d, .05, z1 - z0, IM, xb - d / 2, 3.35, 6.75); IB(d, .05, z1 - z0, IF, xb - d / 2, -.03, 6.75);
+  icol(xb - d, xb, -1, 0, z0, z1);
+  // comptoir de réception (secrétariat) + bureau derrière
+  IB(.7, 1.1, 7.6, ID, xb - .2, 0, 6.75, { collide: true }); IB(.9, .05, 7.8, IM, xb - .2, 1.1, 6.75);
+  IB(1, .74, 3, IM, xb - 2.6, 0, 5.2); IB(1, .74, 2.2, IM, xb - 2.6, 0, 9.1);
+  const g = new THREE.Group(); g.position.set(xb - 1.9, 0, 6.2); TGT.add(g); S_(B_(.45, .05, .45), IM, 0, .45, 0, g); S_(B_(.06, .45, .06), ID, 0, .22, 0, g); S_(B_(.05, .5, .45), IM, -.2, .72, 0, g);
+  // 4 vieux écrans cathodiques suspendus au-dessus de la réception, tournés vers l'entrée
+  for (let k = 0; k < 4; k++) { const z = 6.75 + (k - 1.5) * 1.9, y = 3.75;
+    const s = new THREE.Group(); s.position.set(xb + .9, 0, z); TGT.add(s);
+    S_(B_(.04, RH - y - .4, .04), ID, 0, (RH + y + .4) / 2, -.18, s); S_(B_(.04, RH - y - .4, .04), ID, 0, (RH + y + .4) / 2, .18, s);   // tiges au plafond
+    S_(B_(.62, .52, .66), IM, -.08, y, 0, s); S_(B_(.3, .36, .46), IM, -.45, y, 0, s); S_(B_(.02, .4, .52), CRT, .24, y, 0, s); }
+}
+// escaliers aux deux bouts
+const REZ_Z = [stairCage(-1, RL, RH), stairCage(1, RL, RH)];
     // objets alignés au milieu de la pièce, face à l'entrée
     const items = [];
     const it = (fn, w, d) => items.push([fn, w, d]);
-    it(g => { S(B(.5, .9, .5), IM, 0, .45, 0, g); S(C(.17, .02, 16), IM, 0, .91, 0, g); S(C(.1, .015, 16), ID, 0, .925, 0, g); }, .6, .6);                                 // assiette sur socle
-    it(g => { S(B(.75, .7, 1.9), IM, 0, .35, 0, g); S(B(.72, .38, 1.86), IG, 0, .9, 0, g); S(B(.76, .03, 1.92), ID, 0, 1.1, 0, g); }, .9, 2);                               // vitrine d'expo basse
-    it(g => { S(B(.45, .05, .45), IM, 0, .45, 0, g); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) S(B(.04, .45, .04), ID, a * .2, .225, b * .2, g); S(B(.04, .45, .45), IM, -.2, .7, 0, g); }, .6, .6);   // chaise
-    it(g => { S(B(.8, .05, 1.4), IM, 0, .73, 0, g); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) S(B(.05, .72, .05), ID, a * .36, .36, b * .66, g); }, .9, 1.5);   // table
-    it(g => { S(B(.3, .04, .3), ID, 0, .02, 0, g); S(B(.12, 1.5, .12), ID, 0, .77, 0, g); S(B(.55, .55, .72), IM, -.05, 1.8, 0, g); S(B(.02, .42, .56), IS, .23, 1.8, 0, g); }, .6, .8);   // vieille télé sur pilier, hauteur tête
-    it(g => { for (const z of [-.42, .42]) S(B(.04, 2.1, .04), ID, 0, 1.05, z, g); S(B(.02, 1.15, .8), IM, .02, 1.5, 0, g); S(B(.3, .03, 1), ID, 0, .015, 0, g); }, .4, 1);   // affiche (cadre, sans image)
-    it(g => { S(B(.8, 1.85, .9), ID, 0, .925, 0, g); S(B(.02, 1, .55), IG, .41, 1.2, -.1, g); S(B(.03, .14, .3), IS, .41, .35, -.1, g); S(B(.03, .3, .1), IM, .41, 1.1, .33, g); }, .9, 1);   // distributeur
-    it(g => { S(B(.3, 1.1, .45), ID, 0, .55, 0, g); for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) { const f = S(B(.01, .26, .19), IM, .16, .62 + r * .3, -.1 + c * .2, g); f.rotation.z = -.12; } }, .4, .5);   // présentoir à flyers
-    for (let k = 0; k < 2; k++) it(g => { S(C(.25, .03), ID, 0, .015, 0, g); S(C(.04, 1.05, 8), ID, 0, .54, 0, g); S(C(.36, .04), IM, 0, 1.08, 0, g); }, .75, .75);   // tables hautes, petites et rondes
-    for (let k = 0; k < 2; k++) it(g => { S(B(.6, .05, .7), IM, 0, .73, 0, g); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) S(B(.04, .72, .04), ID, a * .26, .36, b * .31, g);
-        const c = S(new THREE.CylinderGeometry(.2, .26, .42, 6), IM, -.02, .98, 0, g); c.rotation.z = Math.PI / 2; c.rotation.y = Math.PI / 6; S(B(.24, .38, .4), IM, 0, .98, 0, g); S(B(.02, .25, .3), IS, .13, 1.0, 0, g);
-        S(B(.16, .02, .38), ID, .2, .76, 0, g); }, .7, .8);                                                                                                     // vieux ordinateurs façon iMac G3
-    it(g => { S(C(.25, .8, 10), ID, 0, .4, 0, g); S(C(.28, .05, 10), IM, 0, .83, 0, g); }, .6, .6);                                                                // poubelle
-    let z = -24; const gap = (48 - items.reduce((a, b) => a + b[2], 0)) / (items.length - 1);
-    for (const [fn, w, d] of items) { const g = new THREE.Group(); fn(g); const zc = z + d / 2; g.position.set(1.2, 0, zc); inScene.add(g); icol(1.2 - w / 2, 1.2 + w / 2, 0, 2.2, zc - d / 2, zc + d / 2); z += d + gap; }
-    // éclairage doux du plafond (sans lampe ajoutée : panneaux lumineux)
-    const LP = M({ c: 0xffffff, e: 0xfff2dc, ei: 1.2 }, { c: 0xffffff, e: 0xfff2dc, ei: 1 });
-    for (let z = -22; z <= 22; z += 4.4) IB(1.2, .03, .6, LP, 1.2, 4.08, z);
-  }
+    it(g => { S_(B_(.5, .9, .5), IM, 0, .45, 0, g); S_(C_(.17, .02, 16), IM, 0, .91, 0, g); S_(C_(.1, .015, 16), ID, 0, .925, 0, g); }, .6, .6);                                 // assiette sur socle
+    it(g => { S_(B_(.75, .7, 1.9), IM, 0, .35, 0, g); S_(B_(.72, .38, 1.86), IG, 0, .9, 0, g); S_(B_(.76, .03, 1.92), ID, 0, 1.1, 0, g); }, .9, 2);                               // vitrine d'expo basse
+    it(g => { S_(B_(.45, .05, .45), IM, 0, .45, 0, g); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) S_(B_(.04, .45, .04), ID, a * .2, .225, b * .2, g); S_(B_(.04, .45, .45), IM, -.2, .7, 0, g); }, .6, .6);   // chaise
+    it(g => { S_(B_(.8, .05, 1.4), IM, 0, .73, 0, g); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) S_(B_(.05, .72, .05), ID, a * .36, .36, b * .66, g); }, .9, 1.5);   // table
+    it(g => { S_(B_(.3, .04, .3), ID, 0, .02, 0, g); S_(B_(.12, 1.5, .12), ID, 0, .77, 0, g); S_(B_(.55, .55, .72), IM, -.05, 1.8, 0, g); S_(B_(.02, .42, .56), IS, .23, 1.8, 0, g); }, .6, .8);   // vieille télé sur pilier, hauteur tête
+    it(g => { for (const z of [-.42, .42]) S_(B_(.04, 2.1, .04), ID, 0, 1.05, z, g); S_(B_(.02, 1.15, .8), IM, .02, 1.5, 0, g); S_(B_(.3, .03, 1), ID, 0, .015, 0, g); }, .4, 1);   // affiche (cadre, sans image)
+    it(g => { S_(B_(.8, 1.85, .9), ID, 0, .925, 0, g); S_(B_(.02, 1, .55), IG, .41, 1.2, -.1, g); S_(B_(.03, .14, .3), IS, .41, .35, -.1, g); S_(B_(.03, .3, .1), IM, .41, 1.1, .33, g); }, .9, 1);   // distributeur
+    it(g => { S_(B_(.3, 1.1, .45), ID, 0, .55, 0, g); for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) { const f = S_(B_(.01, .26, .19), IM, .16, .62 + r * .3, -.1 + c * .2, g); f.rotation.z = -.12; } }, .4, .5);   // présentoir à flyers
+    for (let k = 0; k < 2; k++) it(g => { S_(C_(.25, .03), ID, 0, .015, 0, g); S_(C_(.04, 1.05, 8), ID, 0, .54, 0, g); S_(C_(.36, .04), IM, 0, 1.08, 0, g); }, .75, .75);   // tables hautes, petites et rondes
+    for (let k = 0; k < 2; k++) it(g => { S_(B_(.6, .05, .7), IM, 0, .73, 0, g); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) S_(B_(.04, .72, .04), ID, a * .26, .36, b * .31, g);
+        const c = S_(new THREE.CylinderGeometry(.2, .26, .42, 6), IM, -.02, .98, 0, g); c.rotation.z = Math.PI / 2; c.rotation.y = Math.PI / 6; S_(B_(.24, .38, .4), IM, 0, .98, 0, g); S_(B_(.02, .25, .3), IS, .13, 1.0, 0, g);
+        S_(B_(.16, .02, .38), ID, .2, .76, 0, g); }, .7, .8);                                                                                                     // vieux ordinateurs façon iMac G3
+    it(g => { S_(C_(.25, .8, 10), ID, 0, .4, 0, g); S_(C_(.28, .05, 10), IM, 0, .83, 0, g); }, .6, .6);                                                                // poubelle
+    let z = -34; const gap = (68 - items.reduce((a, b) => a + b[2], 0)) / (items.length - 1);
+    for (const [fn, w, d] of items) { const g = new THREE.Group(); fn(g); const zc = z + d / 2; g.position.set(1.2, 0, zc); TGT.add(g); icol(1.2 - w / 2, 1.2 + w / 2, 0, 2.2, zc - d / 2, zc + d / 2); z += d + gap; }
+for (let z = -RL + 8; z <= RL - 8; z += 4.4) IB(1.2, .03, .6, LP, 1.2, RH - .12, z);
+// ---------- 5 ÉTAGES RUDIMENTAIRES (pour tester) : couloir côté façade, salles côté fond, escaliers aux deux bouts
+const FH = 3.8, FLL = 45;
+for (let n = 1; n <= 5; n++) {
+  newFloor();
+  IB(19.6, .06, FLL * 2 - .4, IF, 0, -.035, 0); icol(-10, 10, -1, 0, -FLL, FLL);
+  IB(19.6, .04, FLL * 2 - .4, ICE, 0, FH - .08, 0);
+  for (const z of [-FLL + .15, FLL - .15]) IB(19.8, FH, .2, IM, 0, 0, z, { collide: true });
+  for (const x of [-9.85, 9.85]) { IB(.2, FH, FLL * 2, IM, x, 0, 0, { collide: true });
+    for (let z = -FLL + 8; z < FLL - 7; z += 4.5) IB(.03, 1.9, 3.6, WIN, x - Math.sign(x) * .12, .9, z + 1.8); }   // fenêtres des deux côtés
+  // salles de classe côté fond (2 fenêtres chacune), porte sur le couloir
+  for (let k = 0; k < 8; k++) { const z = -34 + 8.5 * k; IB(.15, FH, 6.3, IM, -2.5, 0, z + 5.35, { collide: true }); IB(7.2, FH, .15, IM, -6.1, 0, z, { collide: true }); IB(.15, FH - 2.3, 2.2, IM, -2.5, 2.3, z + 1.1); }
+  IB(7.2, FH, .15, IM, -6.1, 0, 34, { collide: true });
+  stairCage(-1, FLL, FH); stairCage(1, FLL, FH);
+  // numéro d'étage, gros, sur le mur du couloir
+  { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#d3cec6'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#2a2a2a'; g.font = 'bold 190px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 128, 140);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter;
+    for (const z of [-FLL + 7.5, FLL - 7.5]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({ map: t })); m.position.set(-2.4, 2, z + Math.sign(z) * -.2); m.rotation.y = Math.PI / 2; TGT.add(m); } }
+  for (let z = -FLL + 8; z <= FLL - 8; z += 6) IB(1, .03, .5, LP, 4, FH - .12, z);
 }
+FLOORS[0].g.visible = true;
 let ZONE = 0, OUTC = [];
+function showFloor(n) { FLOORS[FL].g.visible = false; FL = n; FLOORS[n].g.visible = true; colliders.length = 0; colliders.push(...FLOORS[n].cols); }
+// changer d'étage : on arrive en haut (en montant) ou en bas (en descendant) de l'escalier du même côté
+function goFloor(n, sd) {
+  if (n > 5) { endGame('in'); return; }
+  showFloor(n); const L = n ? FLL : RL;
+  P.x = -9.2; P.z = sd * (L - 7.5); camera.rotation.set(0, -Math.PI / 2, 0);   // face au couloir
+  P.y = groundAt(P.x, P.z, 10); P.vy = 0; prEl.classList.remove('on'); dirty = true; fadeIn();
+}
+function fadeIn() { const fd = document.getElementById('fade'); fd.style.transition = 'none'; fd.style.opacity = 1; requestAnimationFrame(() => { fd.style.transition = 'opacity .6s'; fd.style.opacity = 0; }); }
 function enterZone(z) {
   if (z === ZONE) return;
-  if (z === 1) { OUTC = colliders.splice(0); colliders.push(...INC); ZONE = 1; P.x = 5.8; P.z = 6.75; camera.rotation.set(0, Math.PI / 2, 0); }
+  if (z === 1) { OUTC = colliders.splice(0); ZONE = 1; FL = 0; FLOORS.forEach(f => f.g.visible = false); showFloor(0); P.x = 7.6; P.z = 6.75; camera.rotation.set(0, Math.PI / 2, 0); }
   else { colliders.length = 0; colliders.push(...OUTC); ZONE = 0; P.x = 16.5; P.z = 6.75; camera.rotation.set(0, -Math.PI / 2, 0); }
-  P.y = groundAt(P.x, P.z, 10); P.vy = 0; prEl.classList.remove('on'); dirty = true;
-  const fd = document.getElementById('fade'); fd.style.transition = 'none'; fd.style.opacity = 1; requestAnimationFrame(() => { fd.style.transition = 'opacity .6s'; fd.style.opacity = 0; });
+  P.y = groundAt(P.x, P.z, 10); P.vy = 0; prEl.classList.remove('on'); dirty = true; fadeIn();
 }
 const START = { x: 83.5, y: 0, z: 38, yaw: Math.PI / 2 };   // départ : tout en haut de la pente entre le tram et le parc
 const P = { x: START.x, y: 0, z: START.z, vy: 0, on: true };
@@ -1244,9 +1297,11 @@ const INTER = [
   { p: new THREE.Vector3(13.5, 1.6, 6.75), r: 5.5, label: 'entrer', act: () => enterZone(1) },                 // entrée principale
   { p: new THREE.Vector3(-10.3, LOW + 1.3, -29.5), r: 4.8, label: 'entrer', act: () => enterZone(1) },          // porte du -1
   { p: new THREE.Vector3(-10.3, LOW + 1.3, 29.5), r: 4.8, label: 'entrer', act: () => enterZone(1) },
-  { p: new THREE.Vector3(9.6, 1.5, 6.75), r: 3.5, label: 'sortir', act: () => enterZone(0), zone: 1 },             // intérieur : retour dehors
-  { p: new THREE.Vector3(-5, 1.5, -29.4), r: 3.5, label: 'monter', act: () => endGame('in'), zone: 1 },          // intérieur : escaliers
-  { p: new THREE.Vector3(-5, 1.5, 29.4), r: 3.5, label: 'monter', act: () => endGame('in'), zone: 1 },           // porte du -1 côté tram
+  { p: new THREE.Vector3(9.6, 1.5, 6.75), r: 3.5, label: 'sortir', act: () => enterZone(0), zone: 1, fl: 0 },             // intérieur : retour dehors
+  ...[0, 1, 2, 3, 4, 5].flatMap(n => [-1, 1].flatMap(sd => { const L = n ? FLL : RL, zc = sd * (L - 2.6), o = [
+    { p: new THREE.Vector3(-6.5, 1.2, zc), r: 3.3, label: n < 5 ? 'monter' : 'continuer', act: () => goFloor(n + 1, sd), zone: 1, fl: n } ];   // pied de l'escalier
+    if (n > 0) o.push({ p: new THREE.Vector3(-9.75, 1.2, sd * (L - 5)), r: 2, label: 'descendre', act: () => goFloor(n - 1, sd), zone: 1, fl: n });   // palier d'arrivée
+    return o; })),
   { p: new THREE.Vector3((GX0 + GX1) / 2, GA + 1.4, 45.2), r: 4.2, label: 'partir', act: () => endGame('out') },   // escalier sous le tram
   { p: new THREE.Vector3(87.2, 1.4, 22.1), r: 4.5, label: 'partir', act: () => endGame('out') },                  // escalier du parc
   { p: new THREE.Vector3(88, 6, 38.5), r: 3.4, label: 'partir', act: () => endGame('out') },                      // haut de la route, à côté du tram
@@ -1254,10 +1309,10 @@ const INTER = [
 let interCur = null; const _pv = new THREE.Vector3();
 function interTick() {
   interCur = null;
-  if (playing && !ENDED) { let best = 1e9; for (const it of INTER) { if ((it.zone || 0) !== ZONE) continue; const d = Math.hypot(it.p.x - P.x, it.p.z - P.z); if (d < it.r && d < best && Math.abs(it.p.y - P.y - 1.4) < 5) { best = d; interCur = it; } } }
+  if (playing && !ENDED) { let best = 1e9; for (const it of INTER) { if ((it.zone || 0) !== ZONE || (ZONE && it.fl !== FL)) continue; const d = Math.hypot(it.p.x - P.x, it.p.z - P.z); if (d < it.r && d < best && Math.abs(it.p.y - P.y - 1.4) < 5) { best = d; interCur = it; } } }
   if (!interCur) { prEl.classList.remove('on'); return; }
   _pv.copy(interCur.p).project(camera);
-  if (_pv.z > 1 || Math.abs(_pv.x) > 1.2 || Math.abs(_pv.y) > 1.2) { prEl.classList.remove('on'); interCur = null; return; }
+  if (_pv.z > 1 || Math.abs(_pv.x) > 1.2 || Math.abs(_pv.y) > 1.2) _pv.set(0, -.35, 0);   // objet hors champ : le bouton reste au centre, en bas
   const key = MOBILE ? '' : '<kbd>E</kbd>';
   if (prEl.dataset.l !== interCur.label) { prEl.innerHTML = key + interCur.label; prEl.dataset.l = interCur.label; }
   prEl.style.left = ((_pv.x + 1) / 2 * innerWidth) + 'px'; prEl.style.top = ((1 - _pv.y) / 2 * innerHeight) + 'px'; prEl.classList.add('on');
