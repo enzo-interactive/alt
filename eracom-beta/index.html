@@ -117,7 +117,8 @@ const POOL_IN = [[[-2, -8, 1.3], [3.6, -8, 1.3], [3.6, 8, 3.6], [-2, 8, .9]], [[
 function inPool(wx, wz) { const dx = wx - 35.5, dz = wz + 14, c = Math.cos(.12), s = Math.sin(.12), x = dx * c - dz * s, z = dx * s + dz * c;
   for (const p of POOL_IN) { let ins = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) ins = !ins; } if (ins) return true; }
   return false; }
-function hRender(x, z) { if (x > 24 && x < 46 && z > -26 && z < -2 && inPool(x, z)) return -1.25; for (const s of STAIRS) if (inSt(s, x, z, s.id[0] === 'g' || s.id[0] === 'w' ? .15 : .6)) return Math.min(hBase(x, z), stH(s, x, z)) - 1.0; return hBase(x, z); }
+function hRender(x, z) { if (x > -9.9 && x < 9.9 && z > -31.9 && z < 31.9) return -.4;   // sous le rez : le sol du terrain passe sous le plancher
+  if (x > 24 && x < 46 && z > -26 && z < -2 && inPool(x, z)) return -1.25; for (const s of STAIRS) if (inSt(s, x, z, s.id[0] === 'g' || s.id[0] === 'w' ? .15 : .6)) return Math.min(hBase(x, z), stH(s, x, z)) - 1.0; return hBase(x, z); }
 
 // ================= renderer / scene
 const MOBILE = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -532,13 +533,56 @@ for (let i = 0; i < 12; i++) if (rnd() < .7) sprite(SMAT.flower, .26, .26, R(-52
 // ================= ÉCOLE
 {
   const top = 24.2, H = top - LOW;   // bâtiment étiré en hauteur (étages de 4 m)
-  box(20, H, 64, MAT.tiles, 0, LOW, 0, { collide: true, uv: 3 });
+  // ---- REZ-DE-CHAUSSÉE (intérieur) : formes simples sans texture
+  box(20, -LOW, 64, MAT.tiles, 0, LOW, 0, { collide: true, uv: 3 });            // socle : niveau -1 plein
+  box(20, top - 4.2, 64, MAT.tiles, 0, 4.2, 0, { collide: true, uv: 3 });      // étages pleins au-dessus du rez
+  {
+    const IM = M(0xd3cec6, 0xd3cec6), ID = M(0x77736d, 0x77736d), IF = M(0x8f8a82, 0x8f8a82), IS = M(0x121416, 0x121416), IG = M(0xc9d6dc, 0xc9d6dc, { alpha: 0 });
+    IG.transparent = true; IG.opacity = .28; IG.depthWrite = false;
+    const S = (geo, mat, x, y, z, g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+    const B = (w, h, d) => new THREE.BoxGeometry(w, h, d), C = (r, h, s = 12) => new THREE.CylinderGeometry(r, r, h, s);
+    // sol, plafond, murs intérieurs (la façade avant reste vitrée)
+    box(19.6, .06, 63.6, IF, 0, -.035, 0); col(-10, 10, -1, 0, -32, 32);   // plancher (au-dessus du socle, pas de scintillement)
+    box(19.6, .04, 63.6, IM, 0, 4.12, 0);
+    box(.2, 4.2, 64, IM, -9.85, 0, 0, { collide: true });
+    for (const z of [-31.85, 31.85]) box(19.8, 4.2, .2, IM, 0, 0, z, { collide: true });
+    col(9.75, 10.1, 0, 4.2, -32, 3.2); col(9.75, 10.1, 0, 4.2, 10.3, 32);           // vitrage avant (invisible de l'intérieur), ouvert devant l'entrée
+    // deux cages d'escalier, une à chaque bout ; les marches montent vers le côté entrée
+    for (const sd of [-1, 1]) {
+      const zw = sd * 26, zc = sd * 29.4;
+      box(17.4, 4.2, .2, IM, 1.2, 0, zw, { collide: true });                          // cloison, ouverture côté façade arrière
+      for (let i = 0; i < 14; i++) { const h = (i + 1) * .29; box(1, h, 2.6, IM, -5.5 + i, 0, zc, { collide: true }); }   // marches
+      box(.06, 1, 2.6, ID, -6, 0, zc + sd * 1.33);                                    // limon
+    }
+    // objets alignés au milieu de la pièce, face à l'entrée
+    const items = [];
+    const it = (fn, w, d) => items.push([fn, w, d]);
+    it(g => { S(B(.5, .9, .5), IM, 0, .45, 0, g); S(C(.17, .02, 16), IM, 0, .91, 0, g); S(C(.1, .015, 16), ID, 0, .925, 0, g); }, .6, .6);                                 // assiette sur socle
+    it(g => { S(B(.75, .7, 1.9), IM, 0, .35, 0, g); S(B(.72, .38, 1.86), IG, 0, .9, 0, g); S(B(.76, .03, 1.92), ID, 0, 1.1, 0, g); }, .9, 2);                               // vitrine d'expo basse
+    it(g => { S(B(.45, .05, .45), IM, 0, .45, 0, g); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) S(B(.04, .45, .04), ID, a * .2, .225, b * .2, g); S(B(.04, .45, .45), IM, -.2, .7, 0, g); }, .6, .6);   // chaise
+    it(g => { S(B(.8, .05, 1.4), IM, 0, .73, 0, g); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) S(B(.05, .72, .05), ID, a * .36, .36, b * .66, g); }, .9, 1.5);   // table
+    it(g => { S(B(.3, .04, .3), ID, 0, .02, 0, g); S(B(.12, 1.5, .12), ID, 0, .77, 0, g); S(B(.55, .55, .72), IM, -.05, 1.8, 0, g); S(B(.02, .42, .56), IS, .23, 1.8, 0, g); }, .6, .8);   // vieille télé sur pilier, hauteur tête
+    it(g => { for (const z of [-.42, .42]) S(B(.04, 2.1, .04), ID, 0, 1.05, z, g); S(B(.02, 1.15, .8), IM, .02, 1.5, 0, g); S(B(.3, .03, 1), ID, 0, .015, 0, g); }, .4, 1);   // affiche (cadre, sans image)
+    it(g => { S(B(.8, 1.85, .9), ID, 0, .925, 0, g); S(B(.02, 1, .55), IG, .41, 1.2, -.1, g); S(B(.03, .14, .3), IS, .41, .35, -.1, g); S(B(.03, .3, .1), IM, .41, 1.1, .33, g); }, .9, 1);   // distributeur
+    it(g => { S(B(.3, 1.1, .45), ID, 0, .55, 0, g); for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) { const f = S(B(.01, .26, .19), IM, .16, .62 + r * .3, -.1 + c * .2, g); f.rotation.z = -.12; } }, .4, .5);   // présentoir à flyers
+    for (let k = 0; k < 2; k++) it(g => { S(C(.25, .03), ID, 0, .015, 0, g); S(C(.04, 1.05, 8), ID, 0, .54, 0, g); S(C(.36, .04), IM, 0, 1.08, 0, g); }, .75, .75);   // tables hautes, petites et rondes
+    for (let k = 0; k < 2; k++) it(g => { S(B(.6, .05, .7), IM, 0, .73, 0, g); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) S(B(.04, .72, .04), ID, a * .26, .36, b * .31, g);
+        const c = S(new THREE.CylinderGeometry(.2, .26, .42, 6), IM, -.02, .98, 0, g); c.rotation.z = Math.PI / 2; c.rotation.y = Math.PI / 6; S(B(.24, .38, .4), IM, 0, .98, 0, g); S(B(.02, .25, .3), IS, .13, 1.0, 0, g);
+        S(B(.16, .02, .38), ID, .2, .76, 0, g); }, .7, .8);                                                                                                     // vieux ordinateurs façon iMac G3
+    it(g => { S(C(.25, .8, 10), ID, 0, .4, 0, g); S(C(.28, .05, 10), IM, 0, .83, 0, g); }, .6, .6);                                                                // poubelle
+    let z = -24; const gap = (48 - items.reduce((a, b) => a + b[2], 0)) / (items.length - 1);
+    for (const [fn, w, d] of items) { const g = new THREE.Group(); fn(g); const zc = z + d / 2; g.position.set(1.2, 0, zc); scene.add(g); col(1.2 - w / 2, 1.2 + w / 2, 0, 2.2, zc - d / 2, zc + d / 2); z += d + gap; }
+    // éclairage doux du plafond (sans lampe ajoutée : panneaux lumineux)
+    const LP = M({ c: 0xffffff, e: 0xfff2dc, ei: 1.2 }, { c: 0xffffff, e: 0xfff2dc, ei: 1 });
+    for (let z = -22; z <= 22; z += 4.4) box(1.2, .03, .6, LP, 1.2, 4.08, z);
+  }
   const roof = new THREE.Mesh(new THREE.PlaneGeometry(19.4, 63.4), MAT.roof); roof.rotation.x = -Math.PI / 2; roof.position.set(0, top + .02, 0); add(roof, false);
   box(20.3, .7, .3, MAT.conc, 0, top, -32); box(20.3, .7, .3, MAT.conc, 0, top, 32); box(.3, .7, 64, MAT.conc, 10, top, 0); box(.3, .7, 64, MAT.conc, -10, top, 0);
   box(3, 2.4, 4, MAT.conc, -3, top, 10); box(2.5, 1.6, 2.5, MAT.conc, 4, top, -18);
   // façade est (parc)
   plane(54, 20, MAT.facE, 10.03, 4.2 + 10, 0, Math.PI / 2);
-  plane(54, 4.2, MAT.rez, 10.03, 2.1, 0, Math.PI / 2);
+  for (const [z0, z1] of [[-27, 3.2], [10.3, 27]]) { const g = new THREE.PlaneGeometry(z1 - z0, 4.2), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, (27 - (uv.getX(i) ? z0 : z1)) / 54);   // vitrines du rez, ouvertes devant l'entrée
+    const m = new THREE.Mesh(g, MAT.rez); m.position.set(10.03, 2.1, (z0 + z1) / 2); m.rotation.y = Math.PI / 2; add(m); }
   box(.9, .35, 54.6, MAT.metal, 10.45, 3.9, 0);
   for (let k = 0; k <= 12; k++) { const z = -27 + 4.5 * k, p = new THREE.Mesh(new THREE.BoxGeometry(.32, 4.05, .6), MAT.conc); p.position.set(10.22 + Math.sin(.15) * 2.02, 1.95, z); p.rotation.z = -.15; add(p); col(10.1, 10.5, 0, 3.9, z - .4, z + .4); }   // piliers rectangulaires penchés
   for (let k = 0; k < 12; k++) { const zc = -27 + 4.5 * k + 2.25; if (zc > 0 && zc < 13.5) continue; const a = new THREE.Mesh(new THREE.BoxGeometry(1.1, .03, 4.1), MAT.awn); a.position.set(11, 3.55, zc); a.rotation.z = -.32; add(a); }
@@ -578,7 +622,7 @@ for (let i = 0; i < 12; i++) if (rnd() < .7) sprite(SMAT.flower, .26, .26, R(-52
   plane(vx1 - vx0, vh, MAT.doorOld, (vx0 + vx1) / 2, .15 + vh / 2, vz1 + .01, 0);
   for (const [x, z] of [[vx1, vz0], [vx1, vz1], [vx0, vz0], [vx0, vz1]]) box(.14, vh, .14, MAT.metal, x, .15, z);
   box(.12, .14, vz1 - vz0, MAT.metal, vx1, .15 + vh - .14, (vz0 + vz1) / 2);
-  col(vx0, vx1, 0, 3, vz0, vz1);
+  col(vx0, vx1, 0, 3, vz0, vz0 + .1); col(vx0, vx1, 0, 3, vz1 - .1, vz1);   // sas d'entrée : on peut passer pour entrer dans le rez
   box(.08, .4, .25, MAT.metal, vx1 + .06, 1.2, vz1 + .5);                           // interphone
   for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const s = new THREE.Mesh(new THREE.CircleGeometry(.13, 6), MAT.spot); s.rotation.x = Math.PI / 2; s.position.set(14.2 + j * .9, 2.99, 1.9 + i * 3.25); scene.add(s); }
   plane(9.5, 1.37, logoMat, 15.4, 4.22 + .69, 6.75, Math.PI / 2);   // logo >era com> posé sur l'auvent
@@ -1037,6 +1081,8 @@ function setPhase(n) {
   P.x = START.x; P.z = START.z; P.y = hWalk(P.x, P.z); P.vy = 0; camera.rotation.set(0, START.yaw, 0);
   dirty = true;
 }
+// rien de l'extérieur ne doit traîner dans le rez (touffes, sprites placés au hasard sous l'ancien bloc plein)
+for (const o of scene.children.slice()) if ((o.isSprite || (o.isMesh && (o.material === MAT.leaf || o.material === MAT.ivy) && o.position.x > -9.7 && o.position.x < 9.7)) && o.position.x > -10 && o.position.x < 10 && o.position.z > -32 && o.position.z < 32 && o.position.y < 4.2) scene.remove(o);
 const START = { x: 83.5, y: 0, z: 38, yaw: Math.PI / 2 };   // départ : tout en haut de la pente entre le tram et le parc
 const P = { x: START.x, y: 0, z: START.z, vy: 0, on: true };
 camera.rotation.set(0, START.yaw, 0);
