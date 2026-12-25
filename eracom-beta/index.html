@@ -264,7 +264,7 @@ function facEdraw(g, W, H, r) {
     const L = r && roomLit(f, b); if (L) { const gr = g.createLinearGradient(0, y, 0, y + wh); gr.addColorStop(0, L + 'cc'); gr.addColorStop(1, L + 'ff'); g.fillStyle = gr; g.fillRect(x, y, cw, wh); }   // salle allumée : la lumière est derrière, les stores passent devant
     const n = (rnd(), 3), sw = cw / n;   // toujours 3 volets par fenêtre
     for (let s = 0; s < n; s++) {
-      const sx = x + s * sw, k = pick([1, 1, 1, .85, .6, .35, 0]); if (k < 1 && L) OPEN.push([L, sx, y + wh * k, sw, wh * (1 - k)]);
+      const sx = x + s * sw, k = pick([1, 1, 1, .85, .6, .35, 0]); if (L) { if (k > 0) OPEN.push([L, sx, y, sw, wh * k, .32]); if (k < 1) OPEN.push([L, sx, y + wh * k, sw, wh * (1 - k), 1]); }   // store éclairé par-derrière + vitre ouverte pleine lumière
       if (k < 1) { g.fillStyle = r ? 'rgba(190,205,212,.18)' : 'rgba(255,255,255,.18)'; g.fillRect(sx, y + wh * k, sw, wh * (1 - k) * .45); if (!PH) { g.fillStyle = F; g.fillRect(sx, y + wh * .5, sw, 2); } }
       if (r && VOLET && k > 0) { const ih = VOLET.height * k; g.drawImage(VOLET, 0, VOLET.height - ih, VOLET.width, ih, sx, y, sw, wh * k); g.fillStyle = `rgba(0,0,0,${R(0, .16).toFixed(2)})`; g.fillRect(sx, y, sw, wh * k); }   // volet orange (texture photo), plus ou moins descendu
       else { g.fillStyle = pick(bl); g.fillRect(sx, y, sw, wh * k);
@@ -282,12 +282,12 @@ function facEdraw(g, W, H, r) {
 function roomLit(f, b) {
   const h = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
   const single = h(f * 31 + b * 7) < .18, room = single ? 100 + f * 12 + b : f * 6 + (b >> 1);
-  const v = h(room); return v < .42 ? ['#ffcf8a', '#ffe2b0', '#fff1d6'][(room * 7) % 3] : null;
+  const v = h(room); return v < .5 ? ['#ffcf8a', '#ffe2b0', '#fff1d6'][(room * 7) % 3] : null;
 }
 // la lumière des salles ne passe que sous les stores : rien sur les volets fermés
 function litUnderBlinds(W, H, OPEN) {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-  for (const [L, x, y, w, h] of OPEN) { g.globalAlpha = .85; g.fillStyle = L; g.fillRect(x, y, w, h); }
+  for (const [L, x, y, w, h, a] of OPEN) { g.globalAlpha = a; g.fillStyle = L; g.fillRect(x, y, w, h); }
   g.globalAlpha = 1; LIT.image = crunch(c, W, H, 4); LIT.needsUpdate = true;
 }
 T.facE = pair(1536, 960, facEdraw);
