@@ -8,49 +8,54 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
 canvas.gl{display:block;width:100vw!important;height:100vh!important;image-rendering:pixelated}
-/* écran bleu façon DOS : fond #0000AA, texte crème #EBE7DA, monospace net, aucun bouton ni cadre */
-#ov{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#0000AA;color:#EBE7DA;font-family:"Courier New",Courier,monospace;-webkit-font-smoothing:none;-moz-osx-font-smoothing:grayscale;font-smooth:never;cursor:pointer;user-select:none;-webkit-user-select:none}
+/* typographie : écran de démarrage façon terminal (Ubuntu Mono), interface façon console PS1/PS2 (VT323) */
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/ubuntu-mono@5/index.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/vt323@5/index.css");
+#ov{position:fixed;inset:0;z-index:5;background:#070707;color:#b9b9b4;font-family:"Ubuntu Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:clamp(12px,1.35vw,17px);line-height:1.45;cursor:default;overflow:hidden}
 #ov.hide{display:none}
-.bs{box-sizing:border-box;width:min(100vw,177.78vh);height:min(56.25vw,100vh);display:flex;flex-direction:column;justify-content:center;padding:0 9%}
-.bs.c{align-items:center;text-align:center}
-#bsT{margin:0 0 .7em;font-weight:700;font-size:clamp(22px,5vw,64px);line-height:1.1;letter-spacing:.02em;white-space:pre-wrap}
-#bsT::after{content:"_";animation:blink 1s steps(1) infinite}
+#ov .tw{position:absolute;left:4.5%;right:4.5%;top:5%;bottom:5%;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+#tl{margin:0;white-space:pre-wrap;word-break:break-word}
+#tl .ok{color:#7fa37a}#tl .dim{color:#5d5d59}#tl .w{color:#e6e6e1}#tl .r{color:#b0605a}
+#bsT{margin:.6em 0 0;color:#e6e6e1;white-space:pre-wrap}
+#bsT::after{content:"";display:inline-block;width:.55em;height:1.05em;margin-left:.15em;vertical-align:-.15em;background:#b9b9b4;animation:blink 1.06s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-#bsH{margin:0;font-size:clamp(13px,1.7vw,22px);line-height:1.5;white-space:pre-wrap}
-#bsH::before{content:"> "}
+#bsH{margin:.4em 0 0;color:#5d5d59;white-space:pre-wrap}
+#rot{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:#070707;color:#b9b9b4;font:16px "Ubuntu Mono",Menlo,monospace;padding:30px;white-space:pre-wrap}
+@media (orientation:portrait){body.mobile #rot{display:flex}}
+/* bouton d'action posé sur l'objet (porte, sortie) */
+#pr{position:fixed;z-index:5;display:none;transform:translate(-50%,-100%);font:22px/1 "VT323",monospace;letter-spacing:.06em;color:#ecece6;text-transform:uppercase;background:rgba(0,0,0,.55);border:1px solid rgba(236,236,230,.35);padding:5px 10px 4px;white-space:nowrap;text-shadow:0 0 6px rgba(255,255,255,.25);pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pr.on{display:block}#pr kbd{font:inherit;color:#0a0a0a;background:#ecece6;padding:0 5px;margin-right:8px}
 #touch{position:fixed;inset:0;z-index:4;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #touch.on{display:block}
 #joy{position:absolute;left:22px;bottom:22px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25)}
 #knob{position:absolute;left:31px;top:31px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.4)}
-.tb{position:absolute;right:24px;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:700 14px system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
+.tb{position:absolute;right:24px;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:20px "VT323",monospace;text-transform:uppercase;display:flex;align-items:center;justify-content:center}
 #tJump{bottom:auto;top:30vh;right:20px;width:70px;height:70px;font-size:15px;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5)}#tP{top:82px;right:auto;left:14px;width:44px;height:44px}
-#hud{position:fixed;inset:0;pointer-events:none;z-index:2;display:none;color:#fff;font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:2;display:none;color:#e2e2dc;font-family:"VT323",monospace;text-transform:uppercase;letter-spacing:.06em;text-shadow:0 0 5px rgba(255,255,255,.2),1px 1px 0 rgba(0,0,0,.8)}
 #hud.on{display:block}
 #sub{position:fixed;inset:0;z-index:4;pointer-events:none;display:none;background:#000;opacity:0}
 #sub.on{display:block}
 #sub canvas{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
-#act,#clk{position:absolute;top:12px;background:rgba(8,8,14,.55);padding:8px 12px;border-radius:6px;line-height:1.25}
+#act,#clk{position:absolute;top:14px;padding:4px 6px;line-height:1}
 #act{left:14px}#clk{right:14px;text-align:right}
-#hud small{display:block;font-size:11px;opacity:.65;font-weight:500}
-#act b{font-size:15px;font-weight:700}#hh{display:block;font-size:26px;font-weight:700;letter-spacing:.5px}
+#hud small{display:block;font-size:15px;opacity:.55;margin-bottom:2px}
+#act b{font-size:21px;font-weight:400}#hh{display:block;font-size:40px;font-weight:400;letter-spacing:.04em}
 #hand{position:fixed;right:-2vw;bottom:-3vh;width:min(36vw,330px);z-index:3;pointer-events:none;image-rendering:pixelated;display:none;transform-origin:100% 100%}
 #hand.on{display:block}body.mobile #hand{pointer-events:none;width:min(20vw,150px);right:0;bottom:-2vh}
 .tb.act{background:rgba(240,122,42,.6)}
-#rot{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:#0000AA;color:#EBE7DA;font:700 22px "Courier New",Courier,monospace;-webkit-font-smoothing:none;padding:30px;white-space:pre-wrap}
-#rot::after{content:"_";animation:blink 1s steps(1) infinite}
-@media (orientation:portrait){body.mobile #rot{display:flex}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
 </script>
 </head>
 <body>
-<div id="rot">C:\> TOURNE TON TÉLÉPHONE EN PAYSAGE</div>
+<div id="rot">tourne ton téléphone en paysage</div>
 <div id="hud"><div id="act"><small>Activité en cours</small><b id="actT">Rien pour le moment</b></div><div id="clk"><b id="hh">7:50</b><small id="dd">lundi 26 août 2013</small></div></div>
 <canvas id="hand"></canvas>
 <div id="touch"><div id="joy"><div id="knob"></div></div><div class="tb" id="tJump">Saut</div><div class="tb" id="tP">II</div></div>
 <div id="sub"><canvas></canvas></div>
-<div id="ov"><div class="bs" id="bs"><p id="bsT">C:\> CHARGEMENT</p><p id="bsH">Préparation de la carte…</p></div></div>
+<div id="ov"><div class="tw"><pre id="tl"></pre><p id="bsT">eracom login: </p><p id="bsH">chargement de la carte…</p></div></div>
+<div id="pr"></div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -957,21 +962,49 @@ function applyMode() {
     const g = new THREE.PlaneGeometry(sz, sz, 3, 3); g.rotateX(-Math.PI / 2); g.rotateY(R(0, 6.283)); const p = g.attributes.position;
     for (let k = 0; k < p.count; k++) p.setY(k, hRender(px + p.getX(k), pz + p.getZ(k)) + .05 + i * .0004);
     const m = new THREE.Mesh(g, lm); m.position.set(px, 0, pz); add(m, false); } }
-const START = { x: 46, y: 0, z: 4 };
+const START = { x: 85.5, y: 0, z: 38, yaw: Math.PI / 2 };   // départ : tout en haut de la pente entre le tram et le parc
 const P = { x: START.x, y: 0, z: START.z, vy: 0, on: true };
-camera.rotation.set(0, Math.PI / 2, 0);
+camera.rotation.set(0, START.yaw, 0);
 const controls = new PointerLockControls(camera, renderer.domElement);
 const ov = document.getElementById('ov');
-// ---- écrans bleus : blueScreen('TITRE', 'indication', { centre: true })
-function blueScreen(title, hint, o = {}) {
-  document.getElementById('bsT').textContent = 'C:\\> ' + title;
-  document.getElementById('bsH').textContent = hint;
-  document.getElementById('bs').classList.toggle('c', !!o.centre);
-  ov.classList.remove('hide');
+// ---- écrans façon terminal (démarrage Linux), sobres : texte gris sur noir, une ligne après l'autre
+const tl = document.getElementById('tl'), bsT = document.getElementById('bsT'), bsH = document.getElementById('bsH');
+let termTok = 0;
+const ts = () => '[' + (performance.now() / 1000).toFixed(6).padStart(12, ' ') + '] ';
+function term(lines, prompt, hint, speed = 55) {
+  const tok = ++termTok; tl.innerHTML = ''; bsT.textContent = ''; bsH.textContent = ''; ov.classList.remove('hide');
+  let i = 0;
+  const step = () => { if (tok !== termTok) return;
+    if (i < lines.length) { const [cls, txt] = Array.isArray(lines[i]) ? lines[i] : ['', lines[i]]; const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = txt || '\u00a0'; tl.appendChild(d); i++; setTimeout(step, speed * (.4 + Math.random() * 1.4)); }
+    else { bsT.textContent = prompt; bsH.textContent = hint; } };
+  step();
 }
+function blueScreen(title, hint) { term([], title, hint, 0); }   // ancien nom gardé (messages d'erreur)
 window.blueScreen = blueScreen;
-const START_SCREEN = () => blueScreen('ERACOM.EXE', MOBILE ? 'Touche l\'écran pour entrer' : 'Clique pour entrer   ZQSD/WASD  souris  Maj courir  Espace sauter  E main  Échap pause');
-const PAUSE_SCREEN = () => blueScreen('PAUSE', MOBILE ? 'Touche l\'écran pour reprendre' : 'Clique pour reprendre');
+const OK = t => ['', '[  \u00a0OK\u00a0  ] ' + t], okL = t => ['ok', '[  OK  ] ' + t];
+const START_SCREEN = () => term([
+  ['dim', ts() + 'Linux version 3.2.0-eracom (lausanne@arsenic) #1 SMP lun. 26 août 2013'],
+  ['dim', ts() + 'Command line: BOOT_IMAGE=/vmlinuz root=/dev/parc ro quiet'],
+  ['dim', ts() + 'ACPI: bâtiment ēracom détecté, 6 étages, 12 travées'],
+  ['dim', ts() + 'tram: voie 1 en service'],
+  okL('Started Brouillard.'), okL('Mounted /parc.'), okL('Mounted /arsenic.'), okL('Reached target Bassin.'),
+  okL('Started Lampadaires.'), okL('Reached target Tram.'),
+  ['', '         Starting Lundi 26 août 2013, 7:50…'],
+  ['w', ''], ['w', 'Ubuntu 12.04.2 LTS eracom tty1'], ['w', ''],
+], 'eracom login: ', MOBILE ? 'touche l’écran pour entrer' : 'clique pour entrer · zqsd/wasd · souris · maj courir · espace sauter · e agir · échap pause');
+const PAUSE_SCREEN = () => term([['dim', '^Z'], ['', '[1]+  Stopped                 ./eracom']], 'eracom@lausanne:~$ ', MOBILE ? 'touche l’écran pour reprendre' : 'clique pour reprendre', 30);
+// ---- fins de partie
+let ENDED = false;
+function endGame(kind) {
+  ENDED = true; playing = false; drag = false; showHUD(false); prEl.classList.remove('on'); touchUI.classList.remove('on'); audioPause();
+  if (controls.isLocked) controls.unlock();
+  const t = Math.floor(clockMin / 60) + ':' + String(clockMin % 60).padStart(2, '0');
+  if (kind === 'out') term([['dim', 'eracom@lausanne:~$ ./sortir'], ['', t + '  tu quittes l’ēracom.'], ['', 'les cours commencent sans toi.'], ['r', 'absence non excusée enregistrée.'], ['dim', 'Segmentation fault (core dumped)'], ['w', ''], ['w', 'GAME OVER']],
+    'eracom@lausanne:~$ ', MOBILE ? 'touche l’écran pour recommencer' : 'clique pour recommencer', 230);
+  else term([['dim', 'eracom@lausanne:~$ ./entrer'], ['', t + '  porte ouverte.'], ['ok', '[  OK  ] présence enregistrée.'], ['', 'bonne journée.'], ['w', ''], ['w', 'FIN DE LA DÉMO']],
+    'eracom@lausanne:~$ ', MOBILE ? 'touche l’écran pour recommencer' : 'clique pour recommencer', 230);
+}
+function restart() { ENDED = false; P.x = START.x; P.z = START.z; P.y = hWalk(P.x, P.z); P.vy = 0; camera.rotation.set(0, START.yaw, 0); clockMin = 7 * 60 + 50; clockAcc = 0; hh.textContent = '7:50'; }
 let playing = false, drag = false, dragging = false;
 function fallback() { if (controls.isLocked) return; drag = true; playing = true; ov.classList.add('hide'); }
 const touchUI = document.getElementById('touch');
@@ -1035,7 +1068,30 @@ function drawHand() {
 }
 function grab() { grabT = .28; }
 handC.addEventListener('touchstart', e => { grab(); e.preventDefault(); }, { passive: false });
-addEventListener('mousedown', e => { if (controls.isLocked && e.button === 0) grab(); });
+addEventListener('mousedown', e => { if (controls.isLocked && e.button === 0) { if (!interAct()) grab(); } });
+// ---- interactions : un bouton apparaît sur l'objet quand on s'approche (portes = entrer, escaliers / haut de la route = partir → game over)
+const prEl = document.getElementById('pr');
+const INTER = [
+  { p: new THREE.Vector3(13.5, 1.6, 6.75), r: 3.2, label: 'entrer', act: () => endGame('in') },                 // entrée principale
+  { p: new THREE.Vector3(-10.3, LOW + 1.3, -29.5), r: 2.8, label: 'entrer', act: () => endGame('in') },          // porte du -1
+  { p: new THREE.Vector3(-10.3, LOW + 1.3, 29.5), r: 2.8, label: 'entrer', act: () => endGame('in') },           // porte du -1 côté tram
+  { p: new THREE.Vector3((GX0 + GX1) / 2, GA + 1.4, 45.2), r: 2.6, label: 'partir', act: () => endGame('out') },   // escalier sous le tram
+  { p: new THREE.Vector3(87.2, 1.4, 22.1), r: 2.6, label: 'partir', act: () => endGame('out') },                  // escalier du parc
+  { p: new THREE.Vector3(88, 6, 38.5), r: 2.4, label: 'partir', act: () => endGame('out') },                      // haut de la route, à côté du tram
+];
+let interCur = null; const _pv = new THREE.Vector3();
+function interTick() {
+  interCur = null;
+  if (playing && !ENDED) { let best = 1e9; for (const it of INTER) { const d = Math.hypot(it.p.x - P.x, it.p.z - P.z); if (d < it.r && d < best && Math.abs(it.p.y - P.y - 1.4) < 4) { best = d; interCur = it; } } }
+  if (!interCur) { prEl.classList.remove('on'); return; }
+  _pv.copy(interCur.p).project(camera);
+  if (_pv.z > 1 || Math.abs(_pv.x) > 1.2 || Math.abs(_pv.y) > 1.2) { prEl.classList.remove('on'); interCur = null; return; }
+  const key = MOBILE ? '' : '<kbd>E</kbd>';
+  if (prEl.dataset.l !== interCur.label) { prEl.innerHTML = key + interCur.label; prEl.dataset.l = interCur.label; }
+  prEl.style.left = ((_pv.x + 1) / 2 * innerWidth) + 'px'; prEl.style.top = ((1 - _pv.y) / 2 * innerHeight) + 'px'; prEl.classList.add('on');
+}
+function interAct() { if (interCur) { const a = interCur.act; interCur = null; a(); return true; } return false; }
+prEl.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); interAct(); });
 function showHUD(on) { hud.classList.toggle('on', on); handC.classList.toggle('on', on); }
 let clockMin = 7 * 60 + 50, clockAcc = 0;
 function hudTick(dt, moving) {
@@ -1047,12 +1103,12 @@ function hudTick(dt, moving) {
 }
 function startMobile() { audioStart(); showHUD(true); playing = true; ov.classList.add('hide'); touchUI.classList.add('on'); try { document.documentElement.requestFullscreen?.().catch(() => {}); screen.orientation?.lock?.('landscape').catch(() => {}); } catch (e) {} }
 function lock() { if (MOBILE) return startMobile(); audioStart(); showHUD(true); try { const p = renderer.domElement.requestPointerLock(); if (p && p.catch) p.catch(fallback); } catch (e) { fallback(); } setTimeout(() => { if (!controls.isLocked) fallback(); }, 500); }
-ov.addEventListener('click', lock);
+ov.addEventListener('click', () => { if (ENDED) restart(); lock(); });
 renderer.domElement.addEventListener('pointerdown', e => { if (drag) { dragging = true; renderer.domElement.setPointerCapture(e.pointerId); } });
 addEventListener('pointerup', () => { dragging = false; });
 addEventListener('pointermove', e => { if (!drag || !dragging) return; camera.rotation.y -= e.movementX * .004; camera.rotation.x = clamp(camera.rotation.x - e.movementY * .004, -1.5, 1.5); });
 controls.addEventListener('lock', () => { drag = false; playing = true; ov.classList.add('hide'); });
-controls.addEventListener('unlock', () => { playing = false; PAUSE_SCREEN(); audioPause(); });
+controls.addEventListener('unlock', () => { playing = false; if (!ENDED) PAUSE_SCREEN(); audioPause(); });
 const keys = {};
 const joy = { x: 0, y: 0, id: null, ox: 0, oy: 0 }, look = { id: null, x: 0, y: 0 }; let runT = false, moving = false;
 {
@@ -1078,7 +1134,7 @@ const joy = { x: 0, y: 0, id: null, ox: 0, oy: 0 }, look = { id: null, x: 0, y: 
   const end = e => { for (const t of e.changedTouches) { if (t.identifier === joy.id) { joy.id = null; joy.x = joy.y = 0; setKnob(); } if (t.identifier === look.id) { if (performance.now() - look.t < 250 && Math.hypot(t.clientX - look.sx, t.clientY - look.sy) < 12) grab(); look.id = null; } /* petit tap à droite = main */ if (t.target.id === 'tJump') { keys.Space = false; t.target.classList.remove('act'); } } };
   touchUI.addEventListener('touchend', end); touchUI.addEventListener('touchcancel', end);
 }
-addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space') e.preventDefault(); if (e.code === 'Escape' && drag) { drag = false; playing = false; PAUSE_SCREEN(); audioPause(); } if (e.code === 'KeyE') grab(); if (e.code === 'KeyR') { P.x = START.x; P.z = START.z; P.y = hWalk(P.x, P.z); P.vy = 0; camera.rotation.set(0, Math.PI / 2, 0); } });
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space') e.preventDefault(); if (e.code === 'Escape' && drag) { drag = false; playing = false; PAUSE_SCREEN(); audioPause(); } if (e.code === 'KeyE') { if (!interAct()) grab(); } if (e.code === 'KeyR' && playing) restart(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 // rendu « PS2 » : image interne en 448 lignes, couleurs 15 bits tramées, léger halo lumineux
@@ -1199,7 +1255,7 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(acc, .1); acc = 0;
   if (!playing && !dirty) return;
   dirty = false; time += dt;
-  update(dt); hudTick(dt, playing && moving); subTick(dt);
+  update(dt); hudTick(dt, playing && moving); subTick(dt); interTick();
   const d = time * 14, pass = Math.floor(d / 420), f = (d % 420) - 210;
   tram.position.x = pass % 2 ? -f - 14 : f; tram.position.z = pass % 2 ? 43.5 : 46.5;
   sky.position.copy(camera.position);
@@ -1207,7 +1263,7 @@ renderer.setAnimationLoop(() => {
   renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam);
 });
 
-} catch (e) { console.error(e); const t = document.getElementById('bsT'), h = document.getElementById('bsH'); if (t) { t.textContent = 'C:\\> ERREUR'; h.textContent = String(e && e.message || e); document.getElementById('ov').classList.remove('hide'); } }
+} catch (e) { console.error(e); const t = document.getElementById('bsT'), h = document.getElementById('bsH'); if (t) { t.textContent = 'kernel panic: '; h.textContent = String(e && e.message || e); document.getElementById('ov').classList.remove('hide'); } }
 </script>
 </body>
 </html>
