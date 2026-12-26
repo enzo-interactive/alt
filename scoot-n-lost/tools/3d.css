@@ -1,5 +1,5 @@
 /* ===== PORTAGE 3D : sol incliné + sprites 2D « debout » (perspective CSS réelle) ===== */
-:root{--tilt:44deg}
+:root{--tilt:54deg}
 #view{background:#29131a}
 #world{transform-style:preserve-3d;transform-origin:0 0}
 /* tout ce qui se tient debout sur le sol : pivot = les pieds, contre-rotation de l'inclinaison du sol */
@@ -22,3 +22,5 @@
 .sealim{translate:0 0 .25px}
 #road{translate:0 0 .3px}
 #splat{translate:0 0 .5px}
+.prop{transition:opacity .25s}
+.prop.occl{opacity:.3!important}

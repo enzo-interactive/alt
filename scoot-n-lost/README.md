@@ -16,9 +16,9 @@ Ouvre `index.html` dans un navigateur (ou publie le dossier sur GitHub Pages).
 
 ## Réglages (dans l’adresse)
 
-- `index.html?tilt=44` : inclinaison du sol en degrés (0 = vue du dessus comme en 2D, 60 = très couché).
-- `index.html?pers=1900` : force de la perspective (plus petit = plus fort, plus grand = plus plat).
-- Exemple : `index.html?tilt=36&pers=2600`.
+- `index.html?tilt=54` : inclinaison du sol en degrés (0 = vue du dessus comme en 2D, 60 = très couché). Défaut : 54.
+- `index.html?pers=1400` : force de la perspective (plus petit = plus fort, plus grand = plus plat). Défaut : 1400.
+- Exemple : `index.html?tilt=36&pers=2600` (vue plus douce).
 
 ## Comment ça marche
 
@@ -46,3 +46,22 @@ Ouvre `index.html` dans un navigateur (ou publie le dossier sur GitHub Pages).
 
 Fins : page 33 (s’échapper avec les autres), page 35 (s’échapper seul).
 Palette : brun `#29131a`, crème `#ebe7da` (+ bleu des écrans titre/game over et rouge du sang).
+
+## Contrôles et collisions (2D et 3D)
+
+- Arbres, sapins, rochers, buissons, tente et maison sont solides (ellipses au sol, aux pieds du décor). Le « n » glisse le long au lieu de se bloquer.
+- Clic / toucher : le « n » contourne tout seul le décor qui barre le chemin. Une cible placée dans un décor est ramenée juste à côté.
+- Si le chemin est vraiment bloqué, le « n » s’arrête au bout d’une demi-seconde.
+- Démarrage et arrêt progressifs (plus agréable au clavier).
+- 3D : la caméra anticipe un peu le mouvement ; un arbre qui passe devant le « n » devient translucide.
+- `tools/patch_collisions.py` : a déjà été appliqué à `2d/index.html` (ne pas relancer).
+
+## Style terminal (menus, boutons, HUD)
+
+- Écrans titre, aide, game over, fins et « tourne ton téléphone » : faux terminal (fond #070707, Ubuntu Mono), lignes écrites une à une, invite avec curseur bloc.
+- Bouton d’action (VT323, étiquette [E] / [F]) : placé au-dessus de la radio, de la tente, du fusil ou de la maison ; hors champ, il reste en bas au centre. Anti double-clic de 400 ms.
+- Mobile : joystick en bas à gauche (le toucher d’écran pour aller quelque part marche toujours).
+- Fondu noir de 0,6 s entre les écrans.
+- Polices chargées depuis jsDelivr (@fontsource) ; hors ligne, le navigateur utilise une police mono de secours.
+- Pas fait : « glisser pour regarder » et bouton pause (le jeu n’a pas de caméra libre ni de pause) ; le son reste cliquable en haut à gauche.
+- `tools/patch_terminal.py` : déjà appliqué à `2d/index.html` (ne pas relancer).

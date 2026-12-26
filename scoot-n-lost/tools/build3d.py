@@ -17,7 +17,7 @@ rep('</head>','<style id="css3d">'+CSS3D+'</style></head>')
 
 # ---------- globals 3D + projections ----------
 rep("function setTarget(e,ping_){const r=world.getBoundingClientRect();S.tx=Math.max(40,Math.min(W-40,(e.clientX-r.left)/VS));S.ty=Math.max(110,Math.min(H-20,(e.clientY-r.top)/VS));",
-"""const QS=new URLSearchParams(location.search),TILT0=+(QS.get('tilt')||44),PERS=+(QS.get('pers')||1900);let TILT=TILT0,CAMX=800,CAMY=560,PXs=0,PYs=0,HPY=560;
+"""const QS=new URLSearchParams(location.search),TILT0=+(QS.get('tilt')||54),PERS=+(QS.get('pers')||1400);let CAMYs=null,CAMXl=0,CAMYl=0,TILT=TILT0,CAMX=800,CAMY=560,PXs=0,PYs=0,HPY=560;
 /* écran -> sol (inverse de la projection) et sol+hauteur -> écran */
 function unproject(sx,sy){const dx=sx-PXs,dy=sy-PYs,t=TILT*Math.PI/180,sn=Math.sin(t),cs=Math.cos(t);const v=dy*PERS/(PERS*cs+dy*sn),u=dx*(PERS-v*sn)/PERS;return[CAMX+u/VS,CAMY+v/VS]}
 function projectPt(x,y,h){const t=TILT*Math.PI/180,u=(x-CAMX)*VS,v=(y-CAMY)*VS,z=v*Math.sin(t),k=PERS/(PERS-z);return[PXs+u*k,PYs+(v*Math.cos(t)-(h||0)*VS)*k]}

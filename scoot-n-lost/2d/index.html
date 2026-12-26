@@ -134,6 +134,37 @@ html,body{height:100dvh;-webkit-user-select:none;user-select:none;-webkit-touch-
 #endre{margin-top:4vh;font:700 22px/1 Univers,'Univers LT Std','Helvetica Neue',Helvetica,Arial,sans-serif;padding:14px 34px;border:2px solid #ebe7da;border-radius:10px;background:#ebe7da;color:#29131a;cursor:pointer}
 #title .tuto{display:flex;flex-direction:column;align-items:flex-start;gap:14px;max-width:min(92vw,760px);text-align:left}#title .tuto *{text-align:left}#title .tuto h2{font:700 clamp(24px,4.6vw,46px)/1.2 'Courier New',Courier,monospace;color:#ebe7da;margin:0}#title .tuto h2::before{content:'C:\\> ';opacity:.85}#title .tuto h2::after{content:'_'}#title .tuto ul{list-style:none;margin:0;padding:0;font:400 clamp(15px,2.4vw,22px)/1.6 'Courier New',Courier,monospace;color:#ebe7da}#title .tuto li::before{content:'- ';opacity:.8}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ubuntu-mono/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vt323/400.css">
+<style id="termcss">
+*{-webkit-tap-highlight-color:transparent}
+/* --- menus = faux terminal --- */
+#title,#over,#endo,#rot{background:#070707!important;flex-direction:column;justify-content:flex-end!important;align-items:flex-start!important;gap:0!important;padding:4.5%!important;text-align:left;font:400 clamp(12px,1.35vw,17px)/1.45 'Ubuntu Mono',ui-monospace,Menlo,Consolas,monospace!important;color:#b9b9b4}
+#title>*:not(.term),#over>*:not(.term),#endo>*:not(.term){display:none!important}
+#rot>*:not(.term){display:none!important}
+.term{white-space:pre-wrap;max-width:100%;pointer-events:none}.term div{min-height:1.45em}
+.term .ok{color:#7fa37a}.term .dim{color:#5d5d59}.term .err{color:#b0605a}.term .imp{color:#e6e6e1}
+.term .help{color:#5d5d59;margin-top:.9em}
+.cur{display:inline-block;width:.6em;height:1.1em;background:#b9b9b4;vertical-align:-.17em;animation:curb 1.06s steps(1) infinite}@keyframes curb{50%{opacity:0}}
+/* --- boutons d'action / HUD --- */
+body #hud button,body #craft{font:400 clamp(30px,3.4vw,44px)/1 'VT323',ui-monospace,monospace!important;text-transform:uppercase;letter-spacing:.06em;color:#ecece6;background:rgba(0,0,0,.55);border:1px solid rgba(236,236,230,.35);padding:10px 22px;border-radius:0;height:auto;min-width:0;box-shadow:0 0 16px rgba(236,236,230,.12);text-shadow:0 0 8px rgba(236,236,230,.35);user-select:none;-webkit-user-select:none}
+body #craft{font-size:clamp(20px,2.2vw,26px)!important;padding:4px 12px;box-shadow:none}
+body #hud button::before{content:'[E]';background:#ecece6;color:#000;padding:0 .3em;margin-right:.5em;text-shadow:none}
+body #hud #opt2::before,body #hud #opt8::before{content:'[F]'}body #hud #again::before{content:'[R]'}
+#hud #msg{display:none}
+#snd{font:400 21px/1 'VT323',monospace!important;text-transform:uppercase;letter-spacing:.06em;color:#e2e2dc!important;background:none!important;border:0!important;text-shadow:0 0 8px rgba(226,226,220,.35),0 1px 0 #000;padding:0!important}
+#snd::before{content:'MENU';display:block;font-size:15px;opacity:.55}
+#mini{filter:none}
+@media (pointer:coarse){body #hud{transform:translate(-50%,-100%)!important;flex-direction:row!important;align-items:flex-start!important;gap:6px!important;right:auto!important;bottom:auto!important}
+ body #hud button{min-width:0!important;height:auto!important;font-size:clamp(26px,5.2vw,38px)!important;padding:8px 18px!important}
+ #inv{left:calc(140px + env(safe-area-inset-left,0px))!important}
+ *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}}
+/* --- joystick (mobile) --- */
+#joy{display:none;position:fixed;left:calc(22px + env(safe-area-inset-left,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);z-index:100003;touch-action:none}
+#joy i{position:absolute;left:31px;top:31px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.4);pointer-events:none}
+@media (pointer:coarse){#joy{display:block}}
+#view{touch-action:none}
+#fade{background:#000!important;transition:opacity .6s!important}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><symbol id="redn" viewBox="0 0 119.26 126.8"><path fill="#a52334" d="M11.51,31.4c0-.41,0-11.73-.62-18.93h29.22l.82,15.64c2.88-4.73,11.11-18.11,33.75-18.11,20.37,0,29.02,12.35,31.69,19.55,2.26,6.38,2.88,11.73,2.88,31.07v56.18h-31.07V52.19c0-4.32,0-8.03-1.65-11.32-2.26-4.53-7-8.85-14.82-8.85-6.59,0-12.55,3.09-15.85,8.03-1.85,2.68-3.7,7.82-3.7,15.85v60.91H11.51V31.4Z"/></symbol></svg>
@@ -257,7 +288,7 @@ const zn=ZONES.map(z=>{const d=mk('zn');d.style.cssText=`left:${z.x}px;top:${z.y
 const HOME={c:1,r:1},cur={c:1,r:1},scrEls=[],fade=document.getElementById('fade');let radioEl=null,gunEl=null,tentEl=null;
 const mini=document.createElement('div');mini.id='mini';document.body.appendChild(mini);
 function updateMini(){mini.innerHTML=Array.from({length:COLS*ROWS},(_,i)=>`<i class="${i===cur.c+cur.r*COLS?'on':''}"></i>`).join('')}
-function buildScreen(){if(inRoom)return buildRoom();scrEls.splice(0).forEach(e=>e.remove());const sc=SCREENS[cur.c+','+cur.r];world.style.background='var(--ground)';radioEl=null;gunEl=null;tentEl=null;addSea(cur.c);
+function buildScreen(){if(inRoom){SOL.length=0;return buildRoom()}scrEls.splice(0).forEach(e=>e.remove());const sc=SCREENS[cur.c+','+cur.r];world.style.background='var(--ground)';radioEl=null;gunEl=null;tentEl=null;addSea(cur.c);
  if(cur.r===0){const r=document.createElement('div');r.id='road';r.style.height=ROAD.h+'px';r.style.top=ROAD.y+'px';r.style.left=(cur.c?0:SEA_W)+'px';r.style.width=(W-(cur.c?0:SEA_W))+'px';r.style.overflow='hidden';
   for(let i=0;i<Math.ceil(W/ROAD.tile);i++){const t=document.createElement('div');t.className='tile'+(ROAD.src?' has':'');
    t.style.cssText=`width:${ROAD.tile}px;height:${ROAD.h}px`;t.innerHTML=ROAD.src?`<img src="${ROAD.src}" alt="">`:'route';r.appendChild(t)}
@@ -265,17 +296,18 @@ function buildScreen(){if(inRoom)return buildRoom();scrEls.splice(0).forEach(e=>
  sc.props.forEach(p=>{if(p.type==='panneau')return;if(p.type==='fusil'&&GUN_TAKEN)return;const [w,h]=p.tex?HSIZE[p.tex]:SIZES[p.type],src=p.src||(p.tex?TEX(p.tex):TEXMAP[p.type]?TEX(TEXMAP[p.type]):null),d=document.createElement('div');d.className='prop'+(src?' has':'');d.dataset.t=p.type;
   d.style.cssText=`left:${p.x}px;top:${p.y}px;width:${w}px;height:${h}px;--w:${w}px;--h:${h}px;z-index:${p.z!==undefined?p.z:Math.round(p.y)};opacity:${p.op||1};transform:rotate(${p.rot||0}deg) scaleX(${p.fx||1})`;
   d.innerHTML=src?`<img src="${src}" alt="">`:(p.label||p.type);world.appendChild(d);scrEls.push(d);if(p.type==='radio')radioEl=d;if(p.type==='fusil')gunEl=d;if(p.type==='tente')tentEl=d});
- BUBS.splice(0).forEach(e=>{if(e.bub){e.bub.el.remove();e.bub=null}});NPCS=[];if(Q.stage==='hitch')makeFollowers();else if(cur.c===2&&cur.r===0)makeNpcs();splat.innerHTML='';stains.splice(0);parts.splice(0).forEach(q=>q.el.remove());updateMini()}
+ buildSolids(sc);BUBS.splice(0).forEach(e=>{if(e.bub){e.bub.el.remove();e.bub=null}});NPCS=[];if(Q.stage==='hitch')makeFollowers();else if(cur.c===2&&cur.r===0)makeNpcs();splat.innerHTML='';stains.splice(0);parts.splice(0).forEach(q=>q.el.remove());updateMini()}
 /* détection de bord : écran voisin (fondu, puis arrivée du côté opposé) */
 function go(dc,dr,nx,ny){state='trans';S.tx=null;for(const k in keys)keys[k]=0;fade.style.opacity=1;
- setTimeout(()=>{cur.c+=dc;cur.r+=dr;S.x=nx;S.y=ny;buildScreen();fade.style.opacity=0;setTimeout(()=>{state='play'},260)},270)}
+ setTimeout(()=>{cur.c+=dc;cur.r+=dr;S.x=nx;S.y=ny;buildScreen();fade.style.opacity=0;setTimeout(()=>{state='play'},600)},640)}
 function edge(dx,dy){if(S.x<=64&&dx<-.15&&cur.c>0)go(-1,0,W-90,S.y);else if(S.x>=W-64&&dx>.15&&cur.c<COLS-1)go(1,0,90,S.y);
  else if(S.y<=135&&dy<-.15&&cur.r>0)go(0,-1,S.x,H-70);else if(S.y>=H-44&&dy>.15&&cur.r<ROWS-1)go(0,1,S.x,150)}
 const car=mk('car');
 car.innerHTML=CAR.src?`<img src="${CAR.src}" alt="">`:`<svg viewBox="0 0 340 150"><g fill="#ebe7da" stroke="#ebe7da" stroke-width="4" stroke-dasharray="10 6" stroke-linejoin="round"><path d="M10 100V72Q10 58 26 54L88 46Q112 14 150 14H222Q252 16 270 46L318 54Q332 58 332 74V100Q332 108 322 108H18Q10 108 10 100Z"/></g><g fill="#29131a" stroke="#ebe7da" stroke-width="3"><path d="M104 46Q124 24 150 24H186V46Z"/><path d="M198 24H222Q240 26 252 46H198Z"/></g><rect x="314" y="64" width="14" height="12" fill="#ebe7da"/><rect x="12" y="64" width="10" height="12" fill="#ebe7da"/><g class="wh"><circle cx="80" cy="112" r="30" fill="#29131a" stroke="#ebe7da" stroke-width="4"/><path d="M80 92V132M60 112H100" stroke="#ebe7da" stroke-width="4"/></g><g class="wh"><circle cx="264" cy="112" r="30" fill="#29131a" stroke="#ebe7da" stroke-width="4"/><path d="M264 92V132M244 112H284" stroke="#ebe7da" stroke-width="4"/></g></svg>`;
 const carSvg=car.firstElementChild,wheels=[...car.querySelectorAll('.wh')];
 /* ===== ÉTAT ===== */
-const S={x:800,y:560,h:104,tx:null,ty:null,flip:1,face:1,phase:0,mv:0,shake:0,freeze:0};
+const SOL=[],PADX=16,PADY=9,FOOT={arbre:[.11,13],sapin:[.17,11],caillou:[.4,0],buisson:[.38,15],tente:[.4,30],maison:[.41,34]};
+const S={vx:0,vy:0,sd:0,sk:0,x:800,y:560,h:104,tx:null,ty:null,flip:1,face:1,phase:0,mv:0,shake:0,freeze:0};
 let VS_=1,camX=0,state='title',dir=1,carX=0,warnT=0,hitT=0,wr=0;
 const keys={},halves=[],parts=[],stains=[];buildScreen();
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
@@ -284,7 +316,20 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowd
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 again.addEventListener('click',()=>{sfx.start();reset()});
 view.addEventListener('pointerdown',e=>{sfx.start();if(state==='talk'){nextLine();return}if(state!=='play')return;if(inRoom){const o=roomHit(e);if(o){roomAct(o);return}}setTarget(e,true)});
-function setTarget(e,ping_){const r=world.getBoundingClientRect();S.tx=Math.max(40,Math.min(W-40,(e.clientX-r.left)/VS));S.ty=Math.max(110,Math.min(H-20,(e.clientY-r.top)/VS));if(S.tx<130)S.tx=40;else if(S.tx>W-130)S.tx=W-40;if(S.ty<170)S.ty=110;else if(S.ty>H-70)S.ty=H-20;if(ping_){ping.style.left=S.tx+'px';ping.style.top=S.ty+'px';ping.classList.remove('on');void ping.offsetWidth;ping.classList.add('on')}}
+/* ===== COLLISIONS : ellipses au sol (pieds des décors) ===== */
+function buildSolids(sc){SOL.length=0;if(inRoom)return;sc.props.forEach(p=>{const f=FOOT[p.type];if(!f)return;const w=(p.tex?HSIZE[p.tex]:SIZES[p.type])[0],rx=w*f[0];SOL.push({x:p.x,y:p.y-2,rx,ry:f[1]||rx*.5,t:p.type})});
+ resolveHero()}
+function resolveHero(){if(inRoom)return;for(let k=0;k<3;k++)for(const o of SOL){const a=o.rx+PADX,b=o.ry+PADY;let u=(S.x-o.x)/a,v=(S.y-o.y)/b,d=u*u+v*v;if(d<1){if(d<1e-4){u=0;v=1;d=1}const f=1.002/Math.sqrt(d);S.x=o.x+u*f*a;S.y=o.y+v*f*b}}}
+function snapOut(x,y){if(inRoom)return[x,y];for(let k=0;k<3;k++)for(const o of SOL){const a=o.rx+PADX+4,b=o.ry+PADY+4;let u=(x-o.x)/a,v=(y-o.y)/b,d=u*u+v*v;if(d<1){if(d<1e-4){u=0;v=1;d=1}const f=1.01/Math.sqrt(d);x=o.x+u*f*a;y=o.y+v*f*b}}return[Math.max(40,Math.min(W-40,x)),Math.max(110,Math.min(H-20,y))]}
+function moveHero(mx,my){const n=Math.max(1,Math.ceil(Math.max(Math.abs(mx),Math.abs(my))/6));for(let i=0;i<n;i++){S.x=Math.max(40,Math.min(W-40,S.x+mx/n));S.y=Math.max(110,Math.min(H-20,S.y+my/n));resolveHero()}}
+/* évitement : si un décor barre le chemin vers la cible, on vise un point de contournement */
+function steer(dx,dy,d){const L=Math.min(d,200);let best=null,bt=9;
+ for(const o of SOL){const a=o.rx+PADX+10,b=o.ry+PADY+10,px=(S.x-o.x)/a,py=(S.y-o.y)/b,ux=dx*L/a,uy=dy*L/b,uu=ux*ux+uy*uy;if(uu<1e-9)continue;
+  let t=-(px*ux+py*uy)/uu;t=Math.max(0,Math.min(1,t));const qx=px+ux*t,qy=py+uy*t;if(qx*qx+qy*qy<1&&t<bt){bt=t;best={o,a,b,ux,uy,qx,qy}}}
+ if(!best)return[dx,dy];let nx=best.qx,ny=best.qy;const nl=Math.hypot(nx,ny);
+ if(nl<.12){const ul=Math.hypot(best.ux,best.uy)||1;if(!S.sd)S.sd=Math.sign(dx*(S.ty-best.o.y)-dy*(S.tx-best.o.x))||1;nx=-best.uy/ul*S.sd;ny=best.ux/ul*S.sd}else{nx/=nl;ny/=nl;S.sd=Math.sign(nx*best.uy-ny*best.ux)*-1||S.sd}
+ const wx=best.o.x+nx*1.4*best.a,wy=best.o.y+ny*1.4*best.b,vx=wx-S.x,vy=wy-S.y,vl=Math.hypot(vx,vy)||1;return[vx/vl,vy/vl]}
+function setTarget(e,ping_){const r=world.getBoundingClientRect();S.tx=Math.max(40,Math.min(W-40,(e.clientX-r.left)/VS));S.ty=Math.max(110,Math.min(H-20,(e.clientY-r.top)/VS));if(S.tx<130)S.tx=40;else if(S.tx>W-130)S.tx=W-40;if(S.ty<170)S.ty=110;else if(S.ty>H-70)S.ty=H-20;S.sd=0;S.sk=0;{const q=snapOut(S.tx,S.ty);S.tx=q[0];S.ty=q[1]}if(ping_){ping.style.left=S.tx+'px';ping.style.top=S.ty+'px';ping.classList.remove('on');void ping.offsetWidth;ping.classList.add('on')}}
 view.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&inRoom)view.style.cursor=roomHit(e)?'pointer':'';else if(view.style.cursor)view.style.cursor='';if(e.buttons&&state==='play'&&!(inRoom&&roomHit(e)))setTarget(e,false)});
 /* ===== SCÈNE VOITURE ===== */
 function startCar(){state='warn';warnT=0;S.tx=null;for(const k in keys)keys[k]=0;
@@ -425,8 +470,8 @@ function addCode(el){let lines=[];for(let i=0;i<2;i++)lines=lines.concat(CODE);c
 
 
 const TUTO=`<div class="tuto"><h2>aide</h2><ul><li>En touchant l’écran, vous indiquez au personnage où vous voulez qu’il aille.</li><li>Pour aller à un autre bout de la map, emmenez le personnage toucher le bord de l’écran.</li><li>Pour donner un objet, prenez-le avec le doigt dans l’inventaire.</li><li>Quand des boutons s’affichent, appuyez dessus, en bas à droite de l’écran.</li></ul><p class="hint">Touche l’écran pour continuer</p></div>`;
-function startGame(){if(state==='title'){state='tuto';title.innerHTML=TUTO;try{sfx.start()}catch(e){}if(COARSE){try{const de=document.documentElement;(de.requestFullscreen?de.requestFullscreen({navigationUI:'hide'}):Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}return}if(state!=='tuto')return;state='play';menuOff();if(COARSE){try{const de=document.documentElement;(de.requestFullscreen?de.requestFullscreen({navigationUI:'hide'}):Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}title.style.opacity=0;setTimeout(()=>title.style.display='none',700);sfx.start()}
-function gameOver(){if(overOn)return;overOn=true;menuOn();over.style.display='flex';void over.offsetWidth;over.style.opacity=1}
+function startGame(){if(state==='title'){state='tuto';title.innerHTML=TUTO;termTuto();try{sfx.start()}catch(e){}if(COARSE){try{const de=document.documentElement;(de.requestFullscreen?de.requestFullscreen({navigationUI:'hide'}):Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}return}if(state!=='tuto')return;state='play';menuOff();if(COARSE){try{const de=document.documentElement;(de.requestFullscreen?de.requestFullscreen({navigationUI:'hide'}):Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}title.style.opacity=0;setTimeout(()=>title.style.display='none',700);sfx.start()}
+function gameOver(){if(overOn)return;overOn=true;termOver();menuOn();over.style.display='flex';void over.offsetWidth;over.style.opacity=1}
 title.addEventListener('pointerdown',startGame);over.addEventListener('pointerdown',()=>reset());
 /* ===== SYSTÈME DE BULLES DE TEXTE : say(entité, "texte", durée_ms) — l'entité a x, y (pieds) et h (hauteur) ===== */
 function say(e,text,ms=2200){if(e.bub)e.bub.el.remove();const el=document.createElement('div');el.className='sb';el.textContent=text;world.appendChild(el);e.bub={el,t:ms/1000};if(!BUBS.includes(e))BUBS.push(e)}
@@ -506,7 +551,7 @@ opt6.addEventListener('click',shoot);
 const opt8=document.createElement('button');opt8.id='opt8';opt8.style.display='none';opt8.textContent='Fuir seul'+HK('F');hudEl.insertBefore(opt8,document.getElementById('again'));
 function escapeAlone(){if(state!=='hcar'||HV.esc||HV.fired)return;HV.esc=true;HV.et=0;HV.escT=.9;HV.run=!inv.slots.includes('fusil');say(S,'Pardon…',2400);typeBub(S)}
 opt8.remove();
-function endText(n){menuOn();document.getElementById('endt').textContent='Aller à la page '+n;endo.style.display='flex';void endo.offsetWidth;endo.style.opacity=1}
+function endText(n){termEnd(n);menuOn();document.getElementById('endt').textContent='Aller à la page '+n;endo.style.display='flex';void endo.offsetWidth;endo.style.opacity=1}
 const endo=document.createElement('div');endo.id='endo';endo.className='ovl';endo.style.cssText='background:#29131a;display:none;opacity:0;transition:opacity 1.2s';
 endo.innerHTML=`<h2 class="gotxt" id="endt">Aller à la page 33</h2><p class="hint">Touche l’écran pour retourner au menu de la machine</p>`;endo.style.cursor='pointer';document.body.append(endo);
 let goneEnd=false;const replay=()=>{if(goneEnd)return;goneEnd=true;const u='https://enzo-interactive.github.io/alt/alt-menu-demo/';try{location.assign(u)}catch(_){try{window.open(u,'_blank')}catch(__){}}};endo.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();replay()});endo.addEventListener('click',replay);
@@ -553,7 +598,7 @@ function buildRoom(){scrEls.splice(0).forEach(e=>e.remove());world.style.backgro
  updateMini()}
 function enterRoom(){inRoom=true;buildRoom();S.x=ROOM.x1-120;S.y=715;S.face=-1;S.tx=null}
 function exitRoom(){if(state!=='play')return;state='trans';S.tx=null;for(const k in keys)keys[k]=0;fade.style.opacity=1;
- setTimeout(()=>{inRoom=false;buildScreen();S.x=HOUSE.x;S.y=HOUSE.y+90;en.lock=true;fade.style.opacity=0;setTimeout(()=>{state='play'},260)},270)}
+ setTimeout(()=>{inRoom=false;buildScreen();S.x=HOUSE.x;S.y=HOUSE.y+90;en.lock=true;fade.style.opacity=0;setTimeout(()=>{state='play'},600)},640)}
 const roomClamp=()=>{S.x=Math.max(ROOM.x0+45,Math.min(ROOM.x1-45,S.x));S.y=Math.max(ROOM.wall+10,Math.min(ROOM.y1-15,S.y))};
 function roomNear(){if(!inRoom||state!=='play')return null;let b=null,bd=1e9;for(const o of roomObj){if(o.done)continue;const d=Math.hypot(S.x-o.x,(S.y-o.y)*1.6);if(d<=o.r&&d<bd){bd=d;b=o}}return b}
 function expandInv(){if(inv.slots.length>=4)return;for(let k=0;k<2;k++){const d=document.createElement('div');d.className='slot';invEl.insertBefore(d,craft);slots.push(d);inv.slots.push(null);bindSlot(d,slots.length-1)}renderInv();popSlot(2);popSlot(3)}
@@ -571,11 +616,17 @@ let last=performance.now();
 function frame(now){
  let dt=Math.min(.05,(now-last)/1000);last=now;if(S.freeze>0){S.freeze-=dt;dt=0}
  let moving=false,pose=null;
+ if(state!=='play'){S.vx=0;S.vy=0}
  if(state==='play'){
-  let dx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a||keys.q?1:0),dy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w||keys.z?1:0);
-  if(S.tx!==null&&!dx&&!dy){const vx=S.tx-S.x,vy=S.ty-S.y,d=Math.hypot(vx,vy);if(d>6){dx=vx/d;dy=vy/d}else S.tx=null}
+  let dx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a||keys.q?1:0),dy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w||keys.z?1:0);if(JOY.on&&!dx&&!dy){dx=JOY.x;dy=JOY.y}
+  let tgt=false;if(S.tx!==null&&!dx&&!dy){const vx=S.tx-S.x,vy=S.ty-S.y,d=Math.hypot(vx,vy);if(d>8){dx=vx/d;dy=vy/d;tgt=true;const q=steer(dx,dy,d);dx=q[0];dy=q[1]}else{S.tx=null;S.sd=0}}
   const len=Math.hypot(dx,dy);moving=len>0;
-  if(moving){dx/=len;dy/=len;S.x=Math.max(40,Math.min(W-40,S.x+dx*310*dt));S.y=Math.max(110,Math.min(H-20,S.y+dy*310*dt));if(dy<-.2)S.face=-1;else if(dy>.2||Math.abs(dx)>.2)S.face=1;if(inRoom)roomClamp();else if(inSea())drown();else edge(dx,dy)}
+  {const wx=len?dx/len*310:0,wy=len?dy/len*310:0,k=Math.min(1,dt*(len?18:22));S.vx+=(wx-S.vx)*k;S.vy+=(wy-S.vy)*k}
+  const sp=Math.hypot(S.vx,S.vy);
+  if(moving||sp>25){if(len){dx/=len;dy/=len}const ox=S.x,oy=S.y;if(inRoom){S.x=Math.max(40,Math.min(W-40,S.x+S.vx*dt));S.y=Math.max(110,Math.min(H-20,S.y+S.vy*dt))}else moveHero(S.vx*dt,S.vy*dt);
+   if(tgt&&dt>0){if(Math.hypot(S.x-ox,S.y-oy)<sp*dt*.3){S.sk+=dt;if(S.sk>.35){S.tx=null;S.sk=0}}else S.sk=0}
+   if(!moving&&sp<=25){S.vx=S.vy=0}
+if(dy<-.2)S.face=-1;else if(dy>.2||Math.abs(dx)>.2)S.face=1;if(inRoom)roomClamp();else if(inSea())drown();else edge(dx,dy)}
   for(const z of cur.r===0&&state==='play'?ZONES:[]){const inside=S.x>=z.x&&S.x<=z.x+z.w&&S.y>=z.y&&S.y<=z.y+z.h;z.t=inside?(z.t||0)+dt:0;if(z.t>=z.delay){z.t=0;z.on(z);break}}
  }
  hitchFrame(dt,now);
@@ -694,7 +745,7 @@ function frame(now){
  if(HV.on&&state==='hshot')HV.cam=(S.x+carX)/2;else if(HV.on&&!HV.alone&&NPCS.length&&(state==='hwarn'||state==='hcar')){const fx_=NPCS[NPCS.length-1].tx;HV.cam=S.x+(fx_-S.x)*.3}else HV.cam=state==='talk'&&TALK.cx!==undefined?TALK.cx:S.x;if(state==='talk')HV.cd=1;else if(HV.cd>0)HV.cd-=dt;HV.cx=HV.cx===undefined?HV.cam:HV.cx+(HV.cam-HV.cx)*Math.min(1,dt*(HV.cd>0||HV.on&&(state==='hwarn'||state==='hcar'||state==='hshot'||state==='hit')?4:60));
  const cx=(inRoom?vw/2-(ROOM.x0+ROOM.x1)/2:Math.min(0,Math.max(vw-W,vw/2-HV.cx)))+(Math.random()-.5)*S.shake,cy=(inRoom?vh/2-(ROOM.y0+ROOM.y1)/2-25:Math.min(0,Math.max(vh-H,vh/2-S.y)))+(Math.random()-.5)*S.shake;
  updateMer();camX=-cx;{const q=VS*(window.devicePixelRatio||1),sx_=Math.round(cx*q)/q,sy_=Math.round(cy*q)/q;world.style.transform=`scale(${VS}) translate3d(${sx_}px,${sy_}px,0)`}opt.style.display='none';opt2.style.display=state==='play'&&nearR()?'inline-block':'none';opt3.style.display=state==='play'&&nearTent()&&!inv.searched?'inline-block':'none';opt4.style.display=state==='play'&&nearHouse()?'inline-block':'none';opt5.style.display=state==='play'&&nearGun()&&!GUN_TAKEN?'inline-block':'none';opt6.style.display=state==='hcar'&&!HV.fired&&inv.slots.includes('fusil')&&hGap()>=260&&hGap()<=700?'inline-block':'none';
- if(state==='talk'){TALK.t-=dt;if(TALK.t<=0)nextLine()}if(en.lock&&state==='play'&&!inHouseZone())en.lock=false;roomUI();updTyp(dt);updBubs(dt);if(NPCS.length)updNpcs(dt,now);{const hr=hero.getBoundingClientRect();hudEl.style.left=(hr.left+hr.width/2)+'px';hudEl.style.top=(hr.top-12)+'px'}requestAnimationFrame(frame)}
+ if(state==='talk'){TALK.t-=dt;if(TALK.t<=0)nextLine()}if(en.lock&&state==='play'&&!inHouseZone())en.lock=false;roomUI();updTyp(dt);updBubs(dt);if(NPCS.length)updNpcs(dt,now);{const hr=hero.getBoundingClientRect();hudEl.style.left=(hr.left+hr.width/2)+'px';hudEl.style.top=(hr.top-12)+'px';hudPlace(hr)}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 /* ===== rasterisation des textures SVG en bitmaps (évite le scintillement/re-rendu vectoriel sur mobile) + musique dès le 1er geste ===== */
 (function(){
@@ -709,6 +760,34 @@ requestAnimationFrame(frame);
  ['pointerdown','touchstart','mousedown','keydown','click'].forEach(ev=>addEventListener(ev,go,{capture:true,passive:true}));
 })();
 (function(){const b=document.getElementById('snd');b.addEventListener('pointerdown',e=>{e.stopPropagation()});b.addEventListener('click',()=>{sfx.start();sfx.mute();b.textContent=muted?'Son : non':'Son : oui'})})();
+/* ===== TERMINAL : écrans de texte, joystick, anti double-clic, bouton sur l'objet ===== */
+const JOY={on:false,x:0,y:0};
+function termRun(el,lines,help){let t=el.querySelector(':scope>.term');if(t)t.remove();t=document.createElement('div');t.className='term';el.appendChild(t);const id=el._tid=(el._tid||0)+1;let i=0;
+ const row=(c,h)=>{const d=document.createElement('div');if(c)d.className=c;d.innerHTML=h;t.appendChild(d);return d};
+ const fmt=l=>{const m=/^\[(OK|FAILED|WARN)\]\s?(.*)$/.exec(l[1]);if(!m)return l[1];const k=m[1];return (k==='OK'?'[  <span class="ok">OK</span>  ] ':k==='WARN'?'[ <span class="err">WARN</span> ] ':'[<span class="err">FAILED</span>] ')+m[2]};
+ const step=()=>{if(el._tid!==id)return;if(i>=lines.length){row('','n@lost:~$ <span class="cur"></span>');if(help)row('help',help);return}
+  const l=lines[i++];row(l[0],fmt(l));setTimeout(step,Math.random()<.18?120+Math.random()*180:14+Math.random()*50)};step()}
+const HELPGO=()=>COARSE?'touche l’écran pour continuer':'appuie sur une touche ou clique pour continuer';
+function termTitle(){termRun(title,[['dim','scoot-n-lost 1.0 — boot'],['ok','[OK] Started scoot-n-lost.service'],['ok','[OK] Mounted /dev/typo'],['dim','     chargement des lettres… 33 glyphes'],['ok','[OK] Reached target carte-papier'],['ok','[OK] Started n.service (sprite dessiné à la main)'],['err','[WARN] route: véhicules non surveillés'],['imp','scoot n Lost']],HELPGO())}
+function termTuto(){termRun(title,[['dim','$ man scoot'],['imp','AIDE'],['','- touche l’écran : le personnage va où tu veux'],['','- pour changer d’écran : touche le bord de la carte'],['','- pour donner un objet : prends-le avec le doigt dans l’inventaire'],['','- quand un bouton apparaît : appuie dessus']],HELPGO())}
+function termOver(){termRun(over,[['err','[FAILED] n.service: processus terminé'],['dim','     cause: contact fatal'],['ok','[OK] Stopped scoot-n-lost.service'],['imp','GAME OVER']],COARSE?'touche l’écran pour rejouer':'R ou clic pour rejouer')}
+function termEnd(n){termRun(endo,[['ok','[OK] Reached target fin'],['dim','     page '+n+' trouvée'],['imp','Aller à la page '+n]],'touche l’écran pour retourner au menu de la machine')}
+termTitle();
+{const r=document.getElementById('rot');if(r){r.innerHTML='';r.className='term-host';termRun(r,[['err','[FAILED] orientation: portrait non supporté'],['','n@lost:~$ tourne l’appareil en mode paysage']].slice(0,1),'tourne l’appareil en mode paysage · ou touche pour jouer quand même')}}
+/* joystick */
+{const j=document.createElement('div');j.id='joy';j.innerHTML='<i></i>';document.body.appendChild(j);const k=j.firstChild;let pid=null;
+ const mv=e=>{const r=j.getBoundingClientRect(),cx=r.left+50,cy=r.top+50;let x=e.clientX-cx,y=e.clientY-cy;const d=Math.hypot(x,y),m=31;if(d>m){x*=m/d;y*=m/d}k.style.transform=`translate(${x}px,${y}px)`;const n=Math.hypot(x,y)/m;if(n<.25){JOY.x=JOY.y=0}else{JOY.x=x/m;JOY.y=y/m}JOY.on=true;S.tx=null};
+ j.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sfx.start();pid=e.pointerId;j.setPointerCapture(pid);mv(e)});
+ j.addEventListener('pointermove',e=>{if(e.pointerId===pid)mv(e)});
+ const up=e=>{if(e.pointerId!==pid)return;pid=null;JOY.on=false;JOY.x=JOY.y=0;k.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)}
+/* anti double-déclenchement 400 ms sur les boutons d'action */
+[...hudEl.querySelectorAll('button'),hudEl].forEach(b=>{if(b===hudEl)return;b.addEventListener('click',e=>{const n=performance.now();if(n-(b._lc||-1e9)<400){e.stopImmediatePropagation();e.preventDefault();return}b._lc=n},true)});
+/* bouton d'action au-dessus de l'objet ; hors champ : bas centre */
+function hudPlace(hr){const vis=b=>b&&b.style.display&&b.style.display!=='none';let el=null;
+ if(vis(opt2))el=radioEl;else if(vis(opt3))el=tentEl;else if(vis(opt5))el=gunEl;else if(vis(opt4))el=world.querySelector('.prop[data-t=maison]');
+ let x=hr.left+hr.width/2,y=hr.top-12;
+ if(el&&el.isConnected){const r=el.getBoundingClientRect(),cx=r.left+r.width/2;if(r.width&&cx>50&&cx<innerWidth-50&&r.top>70&&r.top<innerHeight-30){x=cx;y=r.top-10}else{x=innerWidth/2;y=innerHeight-24}}
+ hudEl.style.setProperty('left',x+'px','important');hudEl.style.setProperty('top',y+'px','important')}
 </script>
 </body>
 </html>
