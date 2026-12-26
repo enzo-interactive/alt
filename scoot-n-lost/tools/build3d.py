@@ -197,12 +197,13 @@ function endPts(P){let box=endo.querySelector(':scope>.pts');if(box)box.remove()
   pn.textContent=String(Math.round(P*e)).padStart(3,'0');if(k<1)requestAnimationFrame(tick);else fin()};requestAnimationFrame(tick)}""")
 rep("const replay=()=>{if(goneEnd)return;","const replay=()=>{if(goneEnd)return;if(!endo._ready){endo._skip&&endo._skip();endo._sk=performance.now();return}if(performance.now()-(endo._sk||0)<500)return;")
 PTSCSS=""" body #endo>.pts{display:block!important}
- #endo .pn{font:400 clamp(110px,30vw,380px)/.85 'VT323','Ubuntu Mono',ui-monospace,monospace;color:#ecece6;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(236,236,230,.18)}
+ #endo .pn{font:700 clamp(110px,30vw,380px)/.85 'Ubuntu Mono',ui-monospace,Menlo,Consolas,monospace;color:#ebe7da;letter-spacing:0;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(236,236,230,.18)}
  #endo .pn.ok{animation:pok .5s steps(2) 1}
- #endo .pw{font:400 clamp(28px,6vw,72px)/1 'VT323','Ubuntu Mono',ui-monospace,monospace;color:#b9b9b4;margin:.1em 0 .9em .1em}
+ #endo .pw{font:400 clamp(28px,6vw,72px)/1 'Ubuntu Mono',ui-monospace,Menlo,Consolas,monospace;color:#ebe7da;margin:.1em 0 .9em .1em}
  #endo .pm{font:400 clamp(13px,1.5vw,19px)/1.4 'Ubuntu Mono',ui-monospace,monospace;color:#8f8f8a}
  @keyframes pok{50%{opacity:.35}}
 """
+rep('</head>','<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ubuntu-mono/700.css"></head>')
 rep('</head>','<style id="cssPts">'+PTSCSS+'</style></head>')
 
 open(OUT,'w',encoding='utf8').write(s)
