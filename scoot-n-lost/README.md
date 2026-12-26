@@ -85,7 +85,7 @@ Les commandes viennent de `base-commandes.zip` (copie dans `tools/base-commandes
 | Bouger | joystick (45 % gauches de l’écran) | flèches / WASD | stick gauche |
 | Courir | stick à fond, ou A tenu | J tenu | stick à fond / A |
 | Regarder | glisser à droite : change l’angle de vue | — | stick droit |
-| A (bleu) | courir, valider un dialogue | J | bouton 0 |
+| A (bleu) | tenu : courir ; appui : parler à un PNJ, valider un dialogue | J | bouton 0 |
 | B (vert) | agir, ramasser, entrer, radio | K (ou E) | bouton 1 |
 | Rouge | pause | L / Échap | bouton 2 |
 
@@ -94,3 +94,9 @@ Les commandes viennent de `base-commandes.zip` (copie dans `tools/base-commandes
 - Le déplacement au toucher/clic est supprimé : seul le joystick (ou le clavier) déplace le « n ».
 - Les boutons d’action au-dessus des objets affichent [B].
 - Pas intégré : les 4 cases (le jeu garde ses 2 emplacements d’inventaire, à droite, et le bouton Fabriquer).
+
+- Parler à un PNJ : le dialogue ne démarre plus tout seul. Un bouton [A] PARLER apparaît au-dessus des lettres, on appuie sur A.
+
+- Les boutons d’action au-dessus des objets reprennent le dessin du bouton A (parler) ou B (agir). Le réglage du son est dans le menu pause (et touche M) ; plus rien en haut à gauche.
+
+- Fins : plus de « page X ». Compteur de points en grand (seul : 272, en groupe : 722), puis « retour au menu système ». Un toucher passe l’animation.

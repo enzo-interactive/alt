@@ -155,5 +155,55 @@ Commandes.quand('tap',()=>{if(state==='play')actionB()});""")
 rep("['','- touche l’écran : le personnage va où tu veux'],['','- pour changer d’écran : touche le bord de la carte'],['','- pour donner un objet : prends-le avec le doigt dans l’inventaire'],['','- quand un bouton apparaît : appuie dessus']",
 "['','- joystick : bouger (à fond, ou A tenu : courir)'],['','- B : agir, ramasser, entrer'],['','- glisser à droite : changer l’angle de vue'],['','- rouge : pause']")
 
+# ---------- v5 : parler à un PNJ = bouton A (plus de dialogue automatique) ----------
+rep("if(NPCS.length&&nearGroup()<330){if(Q.stage==='wait')startTalk(","if(NPCS.length&&nearGroup()<330&&TALKREQ){TALKREQ=false;if(Q.stage==='wait')startTalk(")
+rep("if(vis(opt2))el=radioEl;","if(vis(optT)&&NPCS.length)el=NPCS[NPCS.length>>1].el;else if(vis(opt2))el=radioEl;")
+rep("let ACONS=false,PAUSED=false;","""let ACONS=false,PAUSED=false,TALKREQ=false;
+const talkable=()=>state==='play'&&!inRoom&&NPCS.length>0&&nearGroup()<330&&(Q.stage==='wait'||(Q.stage==='fetch'&&Q.stuff));
+const optT=document.createElement('button');optT.id='optT';optT.textContent='Parler';optT.style.display='none';hudEl.insertBefore(optT,document.getElementById('again'));optT.addEventListener('click',()=>{if(talkable())TALKREQ=true});""")
+rep("Commandes.lire();if(!Commandes.tenu('A'))ACONS=false;","Commandes.lire();if(!Commandes.tenu('A'))ACONS=false;{const tk=talkable();optT.style.display=tk?'inline-block':'none';if(!tk)TALKREQ=false}")
+rep("if(state==='talk'){nextLine();return}if(overOn){reset();return}ACONS=false});","if(state==='talk'){nextLine();return}if(overOn){reset();return}if(talkable()){TALKREQ=true;return}ACONS=false});")
+
+# ---------- v6 : boutons d'action = texture du bouton A / B ; réglage du son dans le menu pause ----------
+import re as _re,urllib.parse as _up
+def _svg(n): return _up.quote(_re.search(r'<button id="btn'+n+r'".*?(<svg.*?</svg>)',MARK,_re.S).group(1),safe="/:=' ")
+STYLE_BTN="""
+body #hud button:not(#again){display:flex;flex-direction:column;align-items:center;gap:0;background:none!important;border:0!important;box-shadow:none!important;padding:0 6px!important;min-width:0;font:0/0 'VT323',monospace!important;color:transparent;text-shadow:0 1px 0 #000,0 0 8px #000}
+body #hud button:not(#again)::before{content:''!important;display:block;width:62px;height:68px;margin:0;padding:0;background:url("data:image/svg+xml;utf8,"""+_svg('B')+"""") center/contain no-repeat!important;color:transparent!important}
+body #hud #optT:not(#again)::before{background-image:url("data:image/svg+xml;utf8,"""+_svg('A')+"""")!important}
+body #hud button:active::before{transform:translateY(4px)}
+#snd{display:none!important}
+#pausel{background:#070707!important;flex-direction:column;justify-content:flex-end!important;align-items:flex-start!important;gap:0!important;padding:4.5%!important;text-align:left;font:400 clamp(12px,1.35vw,17px)/1.45 'Ubuntu Mono',ui-monospace,Menlo,Consolas,monospace!important;color:#b9b9b4}
+#pausel>*:not(.term){display:none!important}
+.term button{pointer-events:auto;font:inherit;font-size:1.5em;line-height:1.3;color:#a3a39d;background:none;border:0;padding:.1em 1em .1em 0;text-align:left;cursor:pointer;display:block}
+.term button:hover,.term button:focus-visible{color:#e6e6e1;outline:0}
+"""
+rep('</head>','<style id="cssBtn">'+STYLE_BTN+'</style></head>')
+assert 'id="cssBtn"' in s
+rep("if(i>=lines.length){row('','n@lost:~$ <span class=\"cur\"></span>');if(help)row('help',help);return}","if(i>=lines.length){row('','n@lost:~$ <span class=\"cur\"></span>');if(el._after)el._after(t,row);if(help)row('help',help);return}")
+rep("pauseEl.addEventListener('pointerdown',()=>{setPause(false);ACONS=true});","""pauseEl._after=(t,row)=>{const mk=(txt,fn)=>{const bt=document.createElement('button');bt.textContent=txt;bt.addEventListener('click',e=>{e.stopPropagation();fn(bt)});t.appendChild(bt);return bt};
+ mk('> reprendre',()=>{setPause(false);ACONS=true});mk('> son : '+(muted?'non':'oui'),bt=>{sfx.mute();bt.textContent='> son : '+(muted?'non':'oui')})};
+pauseEl.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;setPause(false);ACONS=true});""")
+rep("'rouge ou A pour reprendre'","'rouge ou A pour reprendre · M : son'")
+
+# ===== v7 : fins = compteur de points (seul 272, groupe 722) =====
+rep("function endText(n){termEnd(n);menuOn();document.getElementById('endt').textContent='Aller à la page '+n;endo.style.display='flex';void endo.offsetWidth;endo.style.opacity=1}",
+"""function endText(n){menuOn();endo.style.display='flex';void endo.offsetWidth;endo.style.opacity=1;endPts(n===35?272:722)}
+function endPts(P){let box=endo.querySelector(':scope>.pts');if(box)box.remove();box=document.createElement('div');box.className='pts';
+ box.innerHTML='<div class="pn">000</div><div class="pw">points</div><div class="pm" style="visibility:hidden">&gt; retour au menu système</div>';endo.appendChild(box);
+ const pn=box.querySelector('.pn'),pm=box.querySelector('.pm');endo._ready=false;const T=3200,t0=performance.now();let done=false;
+ const fin=()=>{if(done)return;done=true;pn.textContent=String(P).padStart(3,'0');pn.classList.add('ok');pm.style.visibility='visible';endo._ready=true};
+ endo._skip=fin;const tick=now=>{if(done)return;const k=Math.min(1,(now-t0)/T),e=1-Math.pow(1-k,3);
+  pn.textContent=String(Math.round(P*e)).padStart(3,'0');if(k<1)requestAnimationFrame(tick);else fin()};requestAnimationFrame(tick)}""")
+rep("const replay=()=>{if(goneEnd)return;","const replay=()=>{if(goneEnd)return;if(!endo._ready){endo._skip&&endo._skip();endo._sk=performance.now();return}if(performance.now()-(endo._sk||0)<500)return;")
+PTSCSS=""" body #endo>.pts{display:block!important}
+ #endo .pn{font:400 clamp(110px,30vw,380px)/.85 'VT323','Ubuntu Mono',ui-monospace,monospace;color:#ecece6;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(236,236,230,.18)}
+ #endo .pn.ok{animation:pok .5s steps(2) 1}
+ #endo .pw{font:400 clamp(28px,6vw,72px)/1 'VT323','Ubuntu Mono',ui-monospace,monospace;color:#b9b9b4;margin:.1em 0 .9em .1em}
+ #endo .pm{font:400 clamp(13px,1.5vw,19px)/1.4 'Ubuntu Mono',ui-monospace,monospace;color:#8f8f8a}
+ @keyframes pok{50%{opacity:.35}}
+"""
+rep('</head>','<style id="cssPts">'+PTSCSS+'</style></head>')
+
 open(OUT,'w',encoding='utf8').write(s)
 print('ok',len(s))

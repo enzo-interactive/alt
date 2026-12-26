@@ -53,3 +53,4 @@ body #inv,body #inv{right:calc(190px + env(safe-area-inset-right,0px))!important
 body #hud button::before,body #hud #opt2::before,body #hud #opt8::before{content:'[B]'}
 body #hud #again::before{content:'[R]'}
 @media(pointer:coarse){body::after{display:none}}
+body #hud #optT::before{content:'[A]'}

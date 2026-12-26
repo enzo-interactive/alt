@@ -220,6 +220,23 @@ body #inv,body #inv{right:calc(190px + env(safe-area-inset-right,0px))!important
 body #hud button::before,body #hud #opt2::before,body #hud #opt8::before{content:'[B]'}
 body #hud #again::before{content:'[R]'}
 @media(pointer:coarse){body::after{display:none}}
+body #hud #optT::before{content:'[A]'}
+</style><style id="cssBtn">
+body #hud button:not(#again){display:flex;flex-direction:column;align-items:center;gap:0;background:none!important;border:0!important;box-shadow:none!important;padding:0 6px!important;min-width:0;font:0/0 'VT323',monospace!important;color:transparent;text-shadow:0 1px 0 #000,0 0 8px #000}
+body #hud button:not(#again)::before{content:''!important;display:block;width:62px;height:68px;margin:0;padding:0;background:url("data:image/svg+xml;utf8,%3Csvg aria-hidden=%22true%22 xmlns=%22http://www.w3.org/2000/svg%22 width=%2273%22 height=%2282%22 viewBox=%220 0 73 82%22 fill=%22none%22%3E%0A%3Cdefs%3E%3CradialGradient id=%22B-bord%22 cy=%22.4792%22%3E%3Cstop offset=%22.95%22 stop-color=%22%2300BF4F%22/%3E%3Cstop offset=%221%22 stop-color=%22%23005F27%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22B-face%22%3E%3Cstop offset=%22.85%22 stop-color=%22%233FCF7B%22/%3E%3Cstop offset=%22.95%22 stop-color=%22%233FCF7B%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%0A%3Cg id=%22bouton-B%22%3E%3Cpath id=%22B-socle%22 fill=%22%23005F27%22 d=%22M0 38.68V44.868A36.5 37.132 0 0 0 73 44.868V38.68Z%22/%3E%3Cellipse id=%22B-contour%22 cx=%2236.5%22 rx=%2236.5%22 ry=%2237.132%22 cy=%2238.679%22 fill=%22url%28%23B-bord%29%22/%3E%3Cellipse id=%22B-dessus%22 cx=%2236.5%22 rx=%2236.5%22 ry=%2237.132%22 cy=%2237.132%22 fill=%22url%28%23B-face%29%22/%3E%3Cpath id=%22B-lettre-ombre%22 fill=%22%23005F27%22 fill-rule=%22evenodd%22 d=%22M19.737 23.765L19.737 54.936C19.737 55.3 20.14 55.71 20.497 55.71L30.991 55.675C33.029 55.667 35.489 55.041 37.017 52.476C38.545 49.908 38.059 43.754 37.017 41.387C36.317 39.801 35.086 39.004 34.344 38.652C33.979 38.478 33.987 38.32 34.348 38.068C34.831 37.732 35.508 37.105 36.04 36.022C36.968 34.134 36.873 27.899 35.819 25.923C34.766 23.946 32.629 22.991 30.546 22.991L20.493 22.991C20.136 22.991 19.733 23.401 19.733 23.765L19.737 23.765ZM26.63 27.679C27.181 27.679 28.421 27.799 29.086 28.58C29.926 29.57 30.059 33.899 28.953 34.846C28.09 35.585 27.101 35.747 26.63 35.747C26.504 35.747 26.25 35.488 26.25 35.361L26.25 28.066C26.25 27.938 26.504 27.679 26.63 27.679ZM26.763 40.888C27.44 40.888 29.006 41.132 29.839 42.331C30.903 43.862 31.078 48.415 29.793 49.544C28.736 50.469 27.307 50.492 26.763 50.492C26.637 50.492 26.383 50.233 26.383 50.105L26.383 41.279C26.383 41.151 26.637 40.892 26.763 40.892L26.763 40.888Z%22/%3E%3Cpath id=%22B-lettre-face%22 fill=%22%23008F3B%22 fill-rule=%22evenodd%22 d=%22M20.493 24.538C20.136 24.538 19.733 24.948 19.733 25.312L19.733 54.936C19.733 55.3 20.136 55.71 20.493 55.71L30.991 55.675C33.029 55.667 35.489 55.041 37.017 52.476C37.622 51.463 37.907 49.881 37.971 48.202C37.892 46.117 37.523 44.079 37.017 42.934C36.317 41.348 35.086 40.551 34.344 40.199C34.165 40.114 34.074 40.029 34.074 39.94L34.074 38.393C34.074 38.3 34.165 38.196 34.348 38.068C34.831 37.732 35.508 37.105 36.04 36.022C36.409 35.275 36.61 33.84 36.66 32.262C36.599 30.321 36.317 28.414 35.816 27.474C34.762 25.497 32.626 24.542 30.542 24.542L20.489 24.542L20.493 24.538ZM26.63 27.679C27.181 27.679 28.421 27.799 29.086 28.58C29.588 29.172 29.835 30.951 29.721 32.491C29.835 34.042 29.618 35.825 28.953 36.393C28.09 37.132 27.101 37.295 26.63 37.295C26.504 37.295 26.25 37.035 26.25 36.908L26.25 28.066C26.25 27.938 26.504 27.679 26.63 27.679ZM26.763 40.888C27.44 40.888 29.006 41.131 29.839 42.331C30.477 43.251 30.793 45.262 30.668 46.964C30.789 48.655 30.535 50.442 29.797 51.088C28.74 52.012 27.31 52.035 26.767 52.035C26.641 52.035 26.386 51.776 26.386 51.648L26.386 41.275C26.386 41.147 26.641 40.888 26.767 40.888L26.763 40.888Z%22/%3E%3C/g%3E%0A%3C/svg%3E") center/contain no-repeat!important;color:transparent!important}
+body #hud #optT:not(#again)::before{background-image:url("data:image/svg+xml;utf8,%3Csvg aria-hidden=%22true%22 xmlns=%22http://www.w3.org/2000/svg%22 width=%2274%22 height=%2282%22 viewBox=%220 0 74 82%22 fill=%22none%22%3E%0A%3Cdefs%3E%3CradialGradient id=%22A-bord%22 cy=%22.4792%22%3E%3Cstop offset=%22.95%22 stop-color=%22%23004FBF%22/%3E%3Cstop offset=%221%22 stop-color=%22%2300275F%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22A-face%22%3E%3Cstop offset=%22.85%22 stop-color=%22%233F7BCF%22/%3E%3Cstop offset=%22.95%22 stop-color=%22%233F7BCF%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%0A%3Cg id=%22bouton-A%22%3E%3Cpath id=%22A-socle%22 fill=%22%2300275F%22 d=%22M0 38.68V44.868A37 37.132 0 0 0 74 44.868V38.68Z%22/%3E%3Cellipse id=%22A-contour%22 cx=%2237%22 rx=%2237%22 ry=%2237.132%22 cy=%2238.679%22 fill=%22url%28%23A-bord%29%22/%3E%3Cellipse id=%22A-dessus%22 cx=%2237%22 rx=%2237%22 ry=%2237.132%22 cy=%2237.132%22 fill=%22url%28%23A-face%29%22/%3E%3Cpath id=%22A-lettre-ombre%22 fill=%22%2300275F%22 fill-rule=%22evenodd%22 d=%22M28.764 33.218L30.583 42.81C30.644 43.135 30.286 43.572 29.958 43.572L27.287 43.572C26.96 43.572 26.601 43.135 26.663 42.81L28.478 33.218C28.498 33.121 28.748 33.121 28.767 33.218L28.764 33.218ZM32.807 23.815C32.733 23.424 32.286 23.053 31.889 23.053L25.345 23.053C24.948 23.053 24.505 23.424 24.428 23.815L18.523 54.979C18.461 55.304 18.82 55.741 19.147 55.741L23.429 55.741C23.826 55.741 24.27 55.369 24.347 54.979L25.326 49.823C25.399 49.432 25.846 49.061 26.239 49.061L30.991 49.061C31.388 49.061 31.832 49.432 31.909 49.823L32.888 54.979C32.961 55.369 33.408 55.741 33.805 55.741L38.087 55.741C38.414 55.741 38.773 55.304 38.711 54.979L32.807 23.815Z%22/%3E%3Cpath id=%22A-lettre-face%22 fill=%22%23003B8F%22 fill-rule=%22evenodd%22 d=%22M25.349 24.6C24.952 24.6 24.509 24.971 24.432 25.362L18.72 55.509C18.839 55.644 19.001 55.741 19.151 55.741L23.433 55.741C23.83 55.741 24.274 55.369 24.351 54.979L25.33 49.823C25.403 49.432 25.85 49.061 26.243 49.061L30.995 49.061C31.392 49.061 31.835 49.432 31.913 49.823L32.891 54.979C32.965 55.369 33.412 55.741 33.809 55.741L38.091 55.741C38.245 55.741 38.403 55.644 38.522 55.509L32.811 25.362C32.737 24.971 32.29 24.6 31.893 24.6L25.349 24.6ZM28.617 33.148C28.687 33.148 28.752 33.171 28.764 33.218L30.583 42.81L30.583 44.357C30.583 44.686 30.286 45.119 29.958 45.119L27.288 45.119C26.96 45.119 26.663 44.686 26.663 44.357L26.663 42.81L28.478 33.218C28.486 33.171 28.556 33.148 28.625 33.148L28.617 33.148Z%22/%3E%3C/g%3E%0A%3C/svg%3E")!important}
+body #hud button:active::before{transform:translateY(4px)}
+#snd{display:none!important}
+#pausel{background:#070707!important;flex-direction:column;justify-content:flex-end!important;align-items:flex-start!important;gap:0!important;padding:4.5%!important;text-align:left;font:400 clamp(12px,1.35vw,17px)/1.45 'Ubuntu Mono',ui-monospace,Menlo,Consolas,monospace!important;color:#b9b9b4}
+#pausel>*:not(.term){display:none!important}
+.term button{pointer-events:auto;font:inherit;font-size:1.5em;line-height:1.3;color:#a3a39d;background:none;border:0;padding:.1em 1em .1em 0;text-align:left;cursor:pointer;display:block}
+.term button:hover,.term button:focus-visible{color:#e6e6e1;outline:0}
+</style><style id="cssPts"> body #endo>.pts{display:block!important}
+ #endo .pn{font:400 clamp(110px,30vw,380px)/.85 'VT323','Ubuntu Mono',ui-monospace,monospace;color:#ecece6;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(236,236,230,.18)}
+ #endo .pn.ok{animation:pok .5s steps(2) 1}
+ #endo .pw{font:400 clamp(28px,6vw,72px)/1 'VT323','Ubuntu Mono',ui-monospace,monospace;color:#b9b9b4;margin:.1em 0 .9em .1em}
+ #endo .pm{font:400 clamp(13px,1.5vw,19px)/1.4 'Ubuntu Mono',ui-monospace,monospace;color:#8f8f8a}
+ @keyframes pok{50%{opacity:.35}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute"><symbol id="redn" viewBox="0 0 119.26 126.8"><path fill="#a52334" d="M11.51,31.4c0-.41,0-11.73-.62-18.93h29.22l.82,15.64c2.88-4.73,11.11-18.11,33.75-18.11,20.37,0,29.02,12.35,31.69,19.55,2.26,6.38,2.88,11.73,2.88,31.07v56.18h-31.07V52.19c0-4.32,0-8.03-1.65-11.32-2.26-4.53-7-8.85-14.82-8.85-6.59,0-12.55,3.09-15.85,8.03-1.85,2.68-3.7,7.82-3.7,15.85v60.91H11.51V31.4Z"/></symbol></svg>
@@ -753,7 +770,7 @@ function updNpcs(dt,now){const fol=Q.stage==='hitch',X0=40,X1=SW-40,Y0=110,Y1=H-
     n.x=Math.max(40,Math.min(SW-40,n.x));n.y=Math.max(110,Math.min(H-20,n.y));
     n.mv+=(Math.hypot(n.x-ox,n.y-oy)/Math.max(dt,.001)-n.mv)*Math.min(1,dt*10);pv=n}}
   else{for(const n of NPCS){n.x+=(n.hx-n.x)*Math.min(1,dt*4);n.y+=(n.hy-n.y)*Math.min(1,dt*4);n.mv=0}
-   if(NPCS.length&&nearGroup()<330){if(Q.stage==='wait')startTalk(Q.stuff?DLG1.concat(DLG2):DLG1.concat([['N','Bon, il faut rentrer… mais mes affaires sont restées dans la maison.']]),()=>{if(Q.stuff)toHitch();else Q.stage='fetch'});
+   if(NPCS.length&&nearGroup()<330&&TALKREQ){TALKREQ=false;if(Q.stage==='wait')startTalk(Q.stuff?DLG1.concat(DLG2):DLG1.concat([['N','Bon, il faut rentrer… mais mes affaires sont restées dans la maison.']]),()=>{if(Q.stuff)toHitch();else Q.stage='fetch'});
     else if(Q.stage==='fetch'&&Q.stuff)startTalk(DLG2,toHitch)}}
   if(!fol)for(let it=0;it<4;it++)for(let a=0;a<NPCS.length;a++)for(let b=a+1;b<NPCS.length;b++){const A=NPCS[a],B=NPCS[b];
    const ox=Math.min(A.x+A.w/2,B.x+B.w/2)-Math.max(A.x-A.w/2,B.x-B.w/2)+8,oy=Math.min(A.y+A.dy,B.y+B.dy)-Math.max(A.y+A.dy-A.h,B.y+B.dy-B.h)+4;
@@ -788,10 +805,16 @@ opt6.addEventListener('click',shoot);
 const opt8=document.createElement('button');opt8.id='opt8';opt8.style.display='none';opt8.textContent='Fuir seul'+HK('F');hudEl.insertBefore(opt8,document.getElementById('again'));
 function escapeAlone(){if(state!=='hcar'||HV.esc||HV.fired)return;HV.esc=true;HV.et=0;HV.escT=.9;HV.run=!inv.slots.includes('fusil');say(S,'Pardon…',2400);typeBub(S)}
 opt8.remove();
-function endText(n){termEnd(n);menuOn();document.getElementById('endt').textContent='Aller à la page '+n;endo.style.display='flex';void endo.offsetWidth;endo.style.opacity=1}
+function endText(n){menuOn();endo.style.display='flex';void endo.offsetWidth;endo.style.opacity=1;endPts(n===35?272:722)}
+function endPts(P){let box=endo.querySelector(':scope>.pts');if(box)box.remove();box=document.createElement('div');box.className='pts';
+ box.innerHTML='<div class="pn">000</div><div class="pw">points</div><div class="pm" style="visibility:hidden">&gt; retour au menu système</div>';endo.appendChild(box);
+ const pn=box.querySelector('.pn'),pm=box.querySelector('.pm');endo._ready=false;const T=3200,t0=performance.now();let done=false;
+ const fin=()=>{if(done)return;done=true;pn.textContent=String(P).padStart(3,'0');pn.classList.add('ok');pm.style.visibility='visible';endo._ready=true};
+ endo._skip=fin;const tick=now=>{if(done)return;const k=Math.min(1,(now-t0)/T),e=1-Math.pow(1-k,3);
+  pn.textContent=String(Math.round(P*e)).padStart(3,'0');if(k<1)requestAnimationFrame(tick);else fin()};requestAnimationFrame(tick)}
 const endo=document.createElement('div');endo.id='endo';endo.className='ovl';endo.style.cssText='background:#29131a;display:none;opacity:0;transition:opacity 1.2s';
 endo.innerHTML=`<h2 class="gotxt" id="endt">Aller à la page 33</h2><p class="hint">Touche l’écran pour retourner au menu de la machine</p>`;endo.style.cursor='pointer';document.body.append(endo);
-let goneEnd=false;const replay=()=>{if(goneEnd)return;goneEnd=true;const u='https://enzo-interactive.github.io/alt/alt-menu-demo/';try{location.assign(u)}catch(_){try{window.open(u,'_blank')}catch(__){}}};endo.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();replay()});endo.addEventListener('click',replay);
+let goneEnd=false;const replay=()=>{if(goneEnd)return;if(!endo._ready){endo._skip&&endo._skip();endo._sk=performance.now();return}if(performance.now()-(endo._sk||0)<500)return;goneEnd=true;const u='https://enzo-interactive.github.io/alt/alt-menu-demo/';try{location.assign(u)}catch(_){try{window.open(u,'_blank')}catch(__){}}};endo.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();replay()});endo.addEventListener('click',replay);
 function hitchFrame(dt,now){
  if(state==='hwarn'){HV.t+=dt;const k=Math.min(1,HV.t/.6),e=k*k*(3-2*k);
   S.x=HV.sx0+(HV.nx-HV.sx0)*e;bang.style.left=S.x+'px';if(!HV.alone)for(const n of NPCS){n.x=n.sx+(n.tx-n.sx)*e;n.y=n.sy+(n.ty-n.sy)*e}
@@ -851,7 +874,7 @@ function roomHit(e){if(!inRoom||state!=='play')return null;const r=world.getBoun
 /* ===== BOUCLE ===== */
 let last=performance.now();
 function frame(now){
- Commandes.lire();if(!Commandes.tenu('A'))ACONS=false;if(PAUSED){last=now;requestAnimationFrame(frame);return}
+ Commandes.lire();if(!Commandes.tenu('A'))ACONS=false;{const tk=talkable();optT.style.display=tk?'inline-block':'none';if(!tk)TALKREQ=false}if(PAUSED){last=now;requestAnimationFrame(frame);return}
  let dt=Math.min(.05,(now-last)/1000);last=now;if(S.freeze>0){S.freeze-=dt;dt=0}
  let moving=false,pose=null;
  if(state!=='play'){S.vx=0;S.vy=0}
@@ -1019,24 +1042,28 @@ requestAnimationFrame(frame);
 })();
 (function(){const b=document.getElementById('snd');b.addEventListener('pointerdown',e=>{e.stopPropagation()});b.addEventListener('click',()=>{sfx.start();sfx.mute();b.textContent=muted?'Son : non':'Son : oui'})})();
 /* ===== TERMINAL : écrans de texte, joystick, anti double-clic, bouton sur l'objet ===== */
-const JOY={on:false,x:0,y:0};let ACONS=false,PAUSED=false;
+const JOY={on:false,x:0,y:0};let ACONS=false,PAUSED=false,TALKREQ=false;
+const talkable=()=>state==='play'&&!inRoom&&NPCS.length>0&&nearGroup()<330&&(Q.stage==='wait'||(Q.stage==='fetch'&&Q.stuff));
+const optT=document.createElement('button');optT.id='optT';optT.textContent='Parler';optT.style.display='none';hudEl.insertBefore(optT,document.getElementById('again'));optT.addEventListener('click',()=>{if(talkable())TALKREQ=true});
 const pauseEl=document.createElement('div');pauseEl.id='pausel';pauseEl.className='ovl';pauseEl.style.cssText='display:none;opacity:0;transition:opacity .3s';document.body.appendChild(pauseEl);
 function canPause(){return !(state==='title'||state==='tuto'||overOn||endo.style.display==='flex')}
 function setPause(v){if(v===PAUSED)return;if(v&&!canPause())return;PAUSED=v;
- if(v){try{AU.main.pause()}catch(e){}pauseEl.style.display='flex';void pauseEl.offsetWidth;pauseEl.style.opacity=1;termRun(pauseEl,[['dim','$ kill -STOP n'],['ok','[OK] Paused scoot-n-lost.service'],['imp','PAUSE']],'rouge ou A pour reprendre')}
+ if(v){try{AU.main.pause()}catch(e){}pauseEl.style.display='flex';void pauseEl.offsetWidth;pauseEl.style.opacity=1;termRun(pauseEl,[['dim','$ kill -STOP n'],['ok','[OK] Paused scoot-n-lost.service'],['imp','PAUSE']],'rouge ou A pour reprendre · M : son')}
  else{try{AU.main.play().catch(()=>{})}catch(e){}pauseEl.style.opacity=0;setTimeout(()=>{if(!PAUSED)pauseEl.style.display='none'},300)}}
-pauseEl.addEventListener('pointerdown',()=>{setPause(false);ACONS=true});
+pauseEl._after=(t,row)=>{const mk=(txt,fn)=>{const bt=document.createElement('button');bt.textContent=txt;bt.addEventListener('click',e=>{e.stopPropagation();fn(bt)});t.appendChild(bt);return bt};
+ mk('> reprendre',()=>{setPause(false);ACONS=true});mk('> son : '+(muted?'non':'oui'),bt=>{sfx.mute();bt.textContent='> son : '+(muted?'non':'oui')})};
+pauseEl.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;setPause(false);ACONS=true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
 const FKEY=k=>dispatchEvent(new KeyboardEvent('keydown',{key:k}));
 Commandes.quand('rouge',()=>setPause(!PAUSED));
-Commandes.quand('A',()=>{ACONS=true;if(PAUSED){setPause(false);return}if(state==='talk'){nextLine();return}if(overOn){reset();return}ACONS=false});
+Commandes.quand('A',()=>{ACONS=true;if(PAUSED){setPause(false);return}if(state==='talk'){nextLine();return}if(overOn){reset();return}if(talkable()){TALKREQ=true;return}ACONS=false});
 const actionB=()=>{if(PAUSED)return;if(state==='play'&&!inRoom&&nearR())FKEY('f');else FKEY('e')};
 Commandes.quand('B',actionB);
 Commandes.quand('tap',()=>{if(state==='play')actionB()});
 function termRun(el,lines,help){let t=el.querySelector(':scope>.term');if(t)t.remove();t=document.createElement('div');t.className='term';el.appendChild(t);const id=el._tid=(el._tid||0)+1;let i=0;
  const row=(c,h)=>{const d=document.createElement('div');if(c)d.className=c;d.innerHTML=h;t.appendChild(d);return d};
  const fmt=l=>{const m=/^\[(OK|FAILED|WARN)\]\s?(.*)$/.exec(l[1]);if(!m)return l[1];const k=m[1];return (k==='OK'?'[  <span class="ok">OK</span>  ] ':k==='WARN'?'[ <span class="err">WARN</span> ] ':'[<span class="err">FAILED</span>] ')+m[2]};
- const step=()=>{if(el._tid!==id)return;if(i>=lines.length){row('','n@lost:~$ <span class="cur"></span>');if(help)row('help',help);return}
+ const step=()=>{if(el._tid!==id)return;if(i>=lines.length){row('','n@lost:~$ <span class="cur"></span>');if(el._after)el._after(t,row);if(help)row('help',help);return}
   const l=lines[i++];row(l[0],fmt(l));setTimeout(step,Math.random()<.18?120+Math.random()*180:14+Math.random()*50)};step()}
 const HELPGO=()=>COARSE?'touche l’écran pour continuer':'appuie sur une touche ou clique pour continuer';
 function termTitle(){termRun(title,[['dim','scoot-n-lost 1.0 — boot'],['ok','[OK] Started scoot-n-lost.service'],['ok','[OK] Mounted /dev/typo'],['dim','     chargement des lettres… 33 glyphes'],['ok','[OK] Reached target carte-papier'],['ok','[OK] Started n.service (sprite dessiné à la main)'],['err','[WARN] route: véhicules non surveillés'],['imp','scoot n Lost']],HELPGO())}
@@ -1056,7 +1083,7 @@ buildScreen();
 [...hudEl.querySelectorAll('button'),hudEl].forEach(b=>{if(b===hudEl)return;b.addEventListener('click',e=>{const n=performance.now();if(n-(b._lc||-1e9)<400){e.stopImmediatePropagation();e.preventDefault();return}b._lc=n},true)});
 /* bouton d'action au-dessus de l'objet ; hors champ : bas centre */
 function hudPlace(hr){const vis=b=>b&&b.style.display&&b.style.display!=='none';let el=null;
- if(vis(opt2))el=radioEl;else if(vis(opt3))el=tentEl;else if(vis(opt5))el=gunEl;else if(vis(opt4))el=(PR.find(q=>q.t==='maison'&&q.y>0&&q.y<H&&q.x>0&&q.x<W)||{}).el;
+ if(vis(optT)&&NPCS.length)el=NPCS[NPCS.length>>1].el;else if(vis(opt2))el=radioEl;else if(vis(opt3))el=tentEl;else if(vis(opt5))el=gunEl;else if(vis(opt4))el=(PR.find(q=>q.t==='maison'&&q.y>0&&q.y<H&&q.x>0&&q.x<W)||{}).el;
  let x=hr.left+hr.width/2,y=hr.top-12;
  if(el&&el.isConnected){const r=el.getBoundingClientRect(),cx=r.left+r.width/2;if(r.width&&cx>50&&cx<innerWidth-50&&r.top>70&&r.top<innerHeight-30){x=cx;y=r.top-10}else{x=innerWidth/2;y=innerHeight-24}}
  hudEl.style.setProperty('left',x+'px','important');hudEl.style.setProperty('top',y+'px','important')}
