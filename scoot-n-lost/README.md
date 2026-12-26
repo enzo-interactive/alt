@@ -100,3 +100,5 @@ Les commandes viennent de `base-commandes.zip` (copie dans `tools/base-commandes
 - Les boutons d’action au-dessus des objets reprennent le dessin du bouton A (parler) ou B (agir). Le réglage du son est dans le menu pause (et touche M) ; plus rien en haut à gauche.
 
 - Fins : plus de « page X ». Compteur de points en grand (seul : 272, en groupe : 722), puis « retour au menu système ». Un toucher passe l’animation.
+
+- Inventaire : les 4 cases du kit base-commandes (touches 1 à 4, toucher une case). Case pleine : menu A (utiliser / mettre en main) et B (fabriquer). Réglage du son retiré du menu pause. Polices Ubuntu Mono et VT323 intégrées au fichier.

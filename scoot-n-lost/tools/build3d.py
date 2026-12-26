@@ -182,9 +182,8 @@ rep('</head>','<style id="cssBtn">'+STYLE_BTN+'</style></head>')
 assert 'id="cssBtn"' in s
 rep("if(i>=lines.length){row('','n@lost:~$ <span class=\"cur\"></span>');if(help)row('help',help);return}","if(i>=lines.length){row('','n@lost:~$ <span class=\"cur\"></span>');if(el._after)el._after(t,row);if(help)row('help',help);return}")
 rep("pauseEl.addEventListener('pointerdown',()=>{setPause(false);ACONS=true});","""pauseEl._after=(t,row)=>{const mk=(txt,fn)=>{const bt=document.createElement('button');bt.textContent=txt;bt.addEventListener('click',e=>{e.stopPropagation();fn(bt)});t.appendChild(bt);return bt};
- mk('> reprendre',()=>{setPause(false);ACONS=true});mk('> son : '+(muted?'non':'oui'),bt=>{sfx.mute();bt.textContent='> son : '+(muted?'non':'oui')})};
+ mk('> reprendre',()=>{setPause(false);ACONS=true})};
 pauseEl.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;setPause(false);ACONS=true});""")
-rep("'rouge ou A pour reprendre'","'rouge ou A pour reprendre · M : son'")
 
 # ===== v7 : fins = compteur de points (seul 272, groupe 722) =====
 rep("function endText(n){termEnd(n);menuOn();document.getElementById('endt').textContent='Aller à la page '+n;endo.style.display='flex';void endo.offsetWidth;endo.style.opacity=1}",
@@ -203,8 +202,64 @@ PTSCSS=""" body #endo>.pts{display:block!important}
  #endo .pm{font:400 clamp(13px,1.5vw,19px)/1.4 'Ubuntu Mono',ui-monospace,monospace;color:#8f8f8a}
  @keyframes pok{50%{opacity:.35}}
 """
-rep('</head>','<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ubuntu-mono/700.css"></head>')
 rep('</head>','<style id="cssPts">'+PTSCSS+'</style></head>')
+
+# ===== v8 : inventaire du kit (4 cases, menu A/B au-dessus de la case) =====
+_ci=_bi.index('<div id="cases">');CASES=_bi[_ci:_bi.index('</div>',_ci)+6]
+assert CASES.count('class="case"')==4
+rep('<div id="joystick"',CASES+'<div id="joystick"')
+rep("inv={slots:[null,null],searched:false}","inv={slots:[null,null,null,null],searched:false}")
+rep("const slots=[...invEl.querySelectorAll('.slot')]","const slots=[...document.querySelectorAll('.case')]")
+rep("el.innerHTML=it?`<img src=\"${TEX(ITEMS[it].tex)}\" alt=\"\">`:'';","el.querySelectorAll('.obj').forEach(x=>x.remove());if(it)el.insertAdjacentHTML('beforeend',`<span class=\"obj\"><img src=\"${TEX(ITEMS[it].tex)}\" alt=\"\"></span>`);")
+rep("craft.disabled=!inv.slots.includes('tabac')}","craft.disabled=!inv.slots.includes('tabac');try{renderMain()}catch(e){}}")
+rep("slots.forEach(bindSlot);","")
+rep("Commandes.quand('rouge',()=>setPause(!PAUSED));","""var enMain=null,cmOpen=false,cmLast=0;
+const cm=document.createElement('div');cm.id='cmenu';cm.hidden=true;cm.innerHTML='<button id="cmA" type="button" aria-label="A"></button><button id="cmB" type="button" aria-label="B"></button>';document.body.appendChild(cm);
+const caseI=()=>Commandes.caseActive-1;
+function closeCM(){cmOpen=false;cm.hidden=true}
+function openCM(){const i=caseI();if(!inv.slots[i]||state!=='play'||PAUSED){closeCM();return}cmOpen=true;cm.hidden=false;const r=slots[i].getBoundingClientRect();cm.style.left=(r.left+r.width/2)+'px';cm.style.bottom=(innerHeight-r.top+8)+'px'}
+function renderMain(){let g=document.getElementById('inhand');const it=enMain!==null?inv.slots[enMain]:null;if(!it){enMain=null;if(g)g.remove();return}
+ if(!g){g=document.createElement('img');g.id='inhand';g.alt='';hero.appendChild(g)}g.src=TEX(ITEMS[it].tex)}
+function useCase(i){const it=inv.slots[i];closeCM();if(!it||state!=='play')return;
+ if(it==='cigarette'){inv.slots[i]=null;renderInv();smoke()}
+ else if(it==='fusil')fireInv(i);
+ else{enMain=enMain===i?null:i;renderMain()}}
+function craftCase(i){closeCM();if(inv.slots[i]==='tabac'&&state==='play')craftCig()}
+cm.querySelector('#cmA').addEventListener('click',e=>{e.stopPropagation();useCase(caseI())});
+cm.querySelector('#cmB').addEventListener('click',e=>{e.stopPropagation();craftCase(caseI())});
+Commandes.quand('case',n=>{const same=n===cmLast;cmLast=n;if(PAUSED||state!=='play'){closeCM();return}if(cmOpen&&same){closeCM();return}openCM()});
+Commandes.quand('rouge',()=>{if(cmOpen){closeCM();return}setPause(!PAUSED)});""")
+rep("Commandes.quand('A',()=>{ACONS=true;","Commandes.quand('A',()=>{if(cmOpen){ACONS=true;useCase(caseI());return}ACONS=true;")
+rep("const actionB=()=>{if(PAUSED)return;","const actionB=()=>{if(PAUSED)return;if(cmOpen){craftCase(caseI());return}")
+rep("Commandes.quand('tap',()=>{if(state==='play')actionB()});","Commandes.quand('tap',()=>{if(cmOpen){closeCM();return}if(state==='play')actionB()});")
+rep("Commandes.lire();if(!Commandes.tenu('A'))ACONS=false;","Commandes.lire();if(cmOpen&&(state!=='play'||Commandes.x||Commandes.y))closeCM();if(!Commandes.tenu('A'))ACONS=false;")
+CASECSS="""
+body #inv{display:none!important}
+#cases{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;justify-content:center;gap:11px;pointer-events:none;z-index:100001;opacity:.88}
+.case{position:relative;width:57px;height:57px;padding:0;margin:0;border:0;background:none;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.case svg{display:block;width:57px;height:57px}
+.case[aria-pressed=true] rect{stroke:#fff}
+.case .obj{position:absolute;inset:0;pointer-events:none}
+.case .obj img{position:absolute;inset:7px;width:43px;height:43px;object-fit:contain;pointer-events:none}
+.case.pop{animation:slotpop .35s ease-out}.case.mix{animation:slotwig .5s linear}
+@media(max-width:640px){#cases{bottom:calc(218px + env(safe-area-inset-bottom,0px))}}
+#cmenu{position:fixed;z-index:100002;display:flex;gap:8px;transform:translateX(-50%)}
+#cmenu[hidden]{display:none}
+#cmenu button{width:62px;height:68px;border:0;padding:0;background:center/contain no-repeat;cursor:pointer;filter:drop-shadow(0 2px 4px #000)}
+#cmenu #cmA{background-image:url("data:image/svg+xml;utf8,"""+_svg('A')+"""")}
+#cmenu #cmB{background-image:url("data:image/svg+xml;utf8,"""+_svg('B')+"""")}
+#inhand{position:absolute;right:-14px;bottom:14%;width:34px;height:34px;object-fit:contain;pointer-events:none;z-index:5}
+"""
+rep('</head>','<style id="cssCases">'+CASECSS+'</style></head>')
+
+# ===== v9 : polices intégrées (plus de chargement externe) =====
+import base64
+def _ff(fam,w,f):
+    d=base64.b64encode(open(os.path.join(HERE,'fonts',f),'rb').read()).decode()
+    return "@font-face{font-family:'%s';font-style:normal;font-weight:%d;font-display:block;src:url(data:font/woff2;base64,%s) format('woff2')}"%(fam,w,d)
+FONTCSS=_ff('Ubuntu Mono',400,'ubuntu-mono-latin-400-normal.woff2')+_ff('Ubuntu Mono',700,'ubuntu-mono-latin-700-normal.woff2')+_ff('VT323',400,'vt323-latin-400-normal.woff2')
+rep('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ubuntu-mono/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vt323/400.css">','<style id="fonts">'+FONTCSS+'</style>')
+assert 'jsdelivr' not in s
 
 open(OUT,'w',encoding='utf8').write(s)
 print('ok',len(s))
