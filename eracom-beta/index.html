@@ -1329,9 +1329,9 @@ function interTick() {
   if (!interCur) { prEl.classList.remove('on'); return; }
   _pv.copy(interCur.p).project(camera);
   if (_pv.z > 1 || Math.abs(_pv.x) > 1.2 || Math.abs(_pv.y) > 1.2) _pv.set(0, -.15, 0);   // objet hors champ : le bouton reste au centre, en bas
-  const key = Commandes.mode === 'clavier' ? '<kbd>K</kbd>' : B_ICON, lk = Commandes.mode + interCur.label;
+  const key = B_ICON, lk = interCur.label;   // toujours le bouton B sur l'objet (porte, escalier…)
   if (prEl.dataset.l !== lk) { prEl.innerHTML = key + interCur.label; prEl.dataset.l = lk; }
-  prEl.style.left = ((_pv.x + 1) / 2 * innerWidth) + 'px'; prEl.style.top = Math.min((1 - _pv.y) / 2 * innerHeight, innerHeight - 105) + 'px';   // jamais sous les cases prEl.classList.add('on');
+  prEl.style.left = ((_pv.x + 1) / 2 * innerWidth) + 'px'; prEl.style.top = Math.min((1 - _pv.y) / 2 * innerHeight, innerHeight - 105) + 'px'; prEl.classList.add('on');   // jamais sous les cases
 }
 function interAct() { if (!interCur) interTick(); if (interCur) { const a = interCur.act; interCur = null; a(); return true; } return false; }
 let _prT = 0; const prGo = e => { e.stopPropagation(); e.preventDefault(); const n = performance.now(); if (n - _prT < 400) return; _prT = n; interAct(); };

@@ -17,7 +17,7 @@ rep('</head>','<style id="css3d">'+CSS3D+'</style></head>')
 
 # ---------- globals 3D + projections ----------
 rep("function setTarget(e,ping_){const r=world.getBoundingClientRect();S.tx=Math.max(40,Math.min(W-40,(e.clientX-r.left)/VS));S.ty=Math.max(110,Math.min(H-20,(e.clientY-r.top)/VS));",
-"""const QS=new URLSearchParams(location.search),TILT0=+(QS.get('tilt')||48),PERS=+(QS.get('pers')||1700);let CAMYs=null,CAMXl=0,CAMYl=0,TILT=TILT0,CAMX=800,CAMY=560,PXs=0,PYs=0,HPY=560;
+"""const QS=new URLSearchParams(location.search),TILT0=+(QS.get('tilt')||48),PERS=+(QS.get('pers')||1700);let TILTU=+(new URLSearchParams(location.search).get('tilt')||48),CAMYs=null,CAMXl=0,CAMYl=0,TILT=TILT0,CAMX=800,CAMY=560,PXs=0,PYs=0,HPY=560;
 /* écran -> sol (inverse de la projection) et sol+hauteur -> écran */
 function unproject(sx,sy){const dx=sx-PXs,dy=sy-PYs,t=TILT*Math.PI/180,sn=Math.sin(t),cs=Math.cos(t);const v=dy*PERS/(PERS*cs+dy*sn),u=dx*(PERS-v*sn)/PERS;return[CAMX+u/VS,CAMY+v/VS]}
 function projectPt(x,y,h){const t=TILT*Math.PI/180,u=(x-CAMX)*VS,v=(y-CAMY)*VS,z=v*Math.sin(t),k=PERS/(PERS-z);return[PXs+u*k,PYs+(v*Math.cos(t)-(h||0)*VS)*k]}
@@ -97,7 +97,7 @@ rep(" world.appendChild(d);scrEls.push(d);\n const l=document.createElement('img
 rep("height:${H}px`;world.appendChild(l);scrEls.push(l)}","height:${H}px`;host.appendChild(l)}")
 # buildScreen : calques mis en cache (3x3 autour de l'écran courant)
 i0=s.index("function buildScreen(){");i1=s.index("updateMini()}",i0)+len("updateMini()}")
-NEW=r"""const LAY=new Map(),PR=[],MARG={l:760,r:760,t:850,b:500};
+NEW=r"""const LAY=new Map(),PR=[],MARG={l:700,r:700,t:780,b:420};
 function layerFor(c,r){const k=c+','+r;let L=LAY.get(k);if(L)return L;
  const el=document.createElement('div');el.className='lay';el.style.cssText='position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d';
  const sc=SCREENS[k],recs=[];L={el,recs,c,r};addSea(c,el,r);
@@ -115,11 +115,45 @@ function buildScreen(){scrEls.splice(0).forEach(e=>e.remove());detachLayers();PR
  world.style.background='var(--ground)';radioEl=null;gunEl=null;tentEl=null;
  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const c=cur.c+dc,r=cur.r+dr;if(c<0||c>=COLS||r<0||r>=ROWS)continue;const L=layerFor(c,r),ox=dc*W,oy=dr*H,isCur=!dc&&!dr;
   L.el.style.left=ox+'px';L.el.style.top=oy+'px';world.appendChild(L.el);
-  L.recs.forEach(q=>{if(!q.el.parentNode)return;const ax=q.x+ox,ay=q.y+oy,vis=isCur||(ax>-MARG.l&&ax<W+MARG.r&&ay>-MARG.t&&ay<H+MARG.b);q.el.style.display=vis?'':'none';if(!vis)return;
+  L.recs.forEach(q=>{if(!q.el.parentNode)return;const ax=q.x+ox,ay=q.y+oy,kk=(q.t==='herbe'||q.t==='chemin')?.5:1,vis=isCur||(ax>-MARG.l*kk&&ax<W+MARG.r*kk&&ay>-MARG.t*kk&&ay<H+MARG.b*kk);q.el.style.display=vis?'':'none';if(!vis)return;
    if(isCur){if(q.t==='radio')radioEl=q.el;if(q.t==='fusil')gunEl=q.el;if(q.t==='tente')tentEl=q.el}
    PR.push({el:q.el,x:ax,y:ay,w:q.w,h:q.h,t:q.t});const f=FOOT[q.t];if(f&&ax>-300&&ax<W+300&&ay>-300&&ay<H+300){const rx=q.w*f[0];SOL.push({x:ax,y:ay-2,rx,ry:f[1]||rx*.5,t:q.t})}})}
  resolveHero();BUBS.splice(0).forEach(e=>{if(e.bub){e.bub.el.remove();e.bub=null}});NPCS=[];if(Q.stage==='hitch')makeFollowers();else if(cur.c===2&&cur.r===0)makeNpcs();splat.innerHTML='';stains.splice(0);parts.splice(0).forEach(q=>q.el.remove());updateMini()}"""
 s=s[:i0]+NEW+s[i1:]
+
+
+# ======================================================================
+# ---------- v4 : base-commandes (joystick, A, B, rouge, regard) ----------
+BC=os.path.join(HERE,'base-commandes')
+_bi=open(os.path.join(BC,'index.html'),encoding='utf8').read()
+MARK=_bi[_bi.index('<div id="joystick"'):_bi.index('<div id="terminal"')]
+CMDJS=open(os.path.join(BC,'commandes.js'),encoding='utf8').read().replace("const jeu = $('jeu');","const jeu = $('view');")
+assert "$('view')" in CMDJS
+rep('<div id="hud">',MARK+'<script>'+CMDJS+'</script>\n<div id="hud">')
+# plus de déplacement au clic/toucher : le joystick (gauche) suffit
+rep("if(e.pointerType==='mouse')setTarget(e,true)});","});")
+rep("if(e.pointerType==='mouse'&&e.buttons&&state==='play'&&!(inRoom&&roomHit(e)))setTarget(e,false)","")
+# lecture des commandes à chaque image + pause
+rep("function frame(now){\n","function frame(now){\n Commandes.lire();if(!Commandes.tenu('A'))ACONS=false;if(PAUSED){last=now;requestAnimationFrame(frame);return}\n")
+rep("if(JOY.on&&!dx&&!dy){dx=JOY.x;dy=JOY.y}","let CMD=false;if(!dx&&!dy&&(Commandes.x||Commandes.y)){dx=Commandes.x;dy=Commandes.y;CMD=true}")
+rep("{const wx=len?dx/len*310:0,wy=len?dy/len*310:0,","{const SPD=310*(Commandes.pousse||(Commandes.tenu('A')&&!ACONS)?1.6:1),mg=CMD?Math.min(1,len):1,wx=len?dx/len*SPD*mg:0,wy=len?dy/len*SPD*mg:0,")
+rep("const JOY={on:false,x:0,y:0};","""const JOY={on:false,x:0,y:0};let ACONS=false,PAUSED=false;
+const pauseEl=document.createElement('div');pauseEl.id='pausel';pauseEl.className='ovl';pauseEl.style.cssText='display:none;opacity:0;transition:opacity .3s';document.body.appendChild(pauseEl);
+function canPause(){return !(state==='title'||state==='tuto'||overOn||endo.style.display==='flex')}
+function setPause(v){if(v===PAUSED)return;if(v&&!canPause())return;PAUSED=v;
+ if(v){try{AU.main.pause()}catch(e){}pauseEl.style.display='flex';void pauseEl.offsetWidth;pauseEl.style.opacity=1;termRun(pauseEl,[['dim','$ kill -STOP n'],['ok','[OK] Paused scoot-n-lost.service'],['imp','PAUSE']],'rouge ou A pour reprendre')}
+ else{try{AU.main.play().catch(()=>{})}catch(e){}pauseEl.style.opacity=0;setTimeout(()=>{if(!PAUSED)pauseEl.style.display='none'},300)}}
+pauseEl.addEventListener('pointerdown',()=>{setPause(false);ACONS=true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
+const FKEY=k=>dispatchEvent(new KeyboardEvent('keydown',{key:k}));
+Commandes.quand('rouge',()=>setPause(!PAUSED));
+Commandes.quand('A',()=>{ACONS=true;if(PAUSED){setPause(false);return}if(state==='talk'){nextLine();return}if(overOn){reset();return}ACONS=false});
+const actionB=()=>{if(PAUSED)return;if(state==='play'&&!inRoom&&nearR())FKEY('f');else FKEY('e')};
+Commandes.quand('B',actionB);
+Commandes.quand('tap',()=>{if(state==='play')actionB()});""")
+# aide du tutoriel
+rep("['','- touche l’écran : le personnage va où tu veux'],['','- pour changer d’écran : touche le bord de la carte'],['','- pour donner un objet : prends-le avec le doigt dans l’inventaire'],['','- quand un bouton apparaît : appuie dessus']",
+"['','- joystick : bouger (à fond, ou A tenu : courir)'],['','- B : agir, ramasser, entrer'],['','- glisser à droite : changer l’angle de vue'],['','- rouge : pause']")
 
 open(OUT,'w',encoding='utf8').write(s)
 print('ok',len(s))

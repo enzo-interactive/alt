@@ -36,4 +36,20 @@ body #hud button::before{content:'[A]'}
 body #hud #opt2::before,body #hud #opt8::before{content:'[F]'}body #hud #again::before{content:'[R]'}
 /* grain + vignette */
 #view::before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 55%,rgba(7,3,5,.55) 100%)}
-body::after{content:'';position:fixed;inset:0;z-index:100000;pointer-events:none;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+body::after{content:'';position:fixed;inset:0;z-index:100000;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+
+/* v4 : base-commandes */
+#joy{display:none!important}
+#joystick,#boutons{opacity:.88;z-index:100004}
+#joystick{position:fixed;left:calc(22px + env(safe-area-inset-left,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:160px;cursor:grab;touch-action:none}
+#boutons{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:148px;height:176px}
+#boutons button{position:absolute;appearance:none;border:0;background:none;padding:0;margin:0;touch-action:none;display:block;cursor:pointer}
+#joystick svg,#boutons svg{display:block;width:100%;height:auto;overflow:visible}
+#btnA{width:74px;left:0;top:33px}#btnB{width:73px;right:0;bottom:0}#btnR{width:61px;right:0;top:0}
+.touche{display:none;position:absolute;left:50%;top:100%;transform:translate(-50%,2px);white-space:nowrap;font:15px/1.1 Menlo,'DejaVu Sans Mono',monospace;letter-spacing:.06em;color:#e2e2dc;text-transform:uppercase;pointer-events:none}
+@media(hover:hover) and (pointer:fine){.touche{display:block}}
+@media(max-width:380px){#joystick{width:140px;left:12px}#boutons{right:12px}}
+body #inv,body #inv{right:calc(190px + env(safe-area-inset-right,0px))!important}
+body #hud button::before,body #hud #opt2::before,body #hud #opt8::before{content:'[B]'}
+body #hud #again::before{content:'[R]'}
+@media(pointer:coarse){body::after{display:none}}

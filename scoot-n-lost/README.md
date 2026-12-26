@@ -75,3 +75,22 @@ Palette : brun `#29131a`, crème `#ebe7da` (+ bleu des écrans titre/game over e
 - Maison : la salle s’ouvre à plat sans déformation, et la maison ne devient plus translucide pendant qu’on y entre.
 - Stabilité : décors en cache (plus de reconstruction à chaque écran), translucidité sans clignotement, faces cachées masquées.
 - Graphismes : vignette, grain léger, halo au sol sous les arbres et rochers. Perspective plus douce (48°, 1700).
+
+## Version 4 : base-commandes intégrée
+
+Les commandes viennent de `base-commandes.zip` (copie dans `tools/base-commandes/`, utilisée par `tools/build3d.py`).
+
+| Action | Téléphone | Clavier | Manette |
+|---|---|---|---|
+| Bouger | joystick (45 % gauches de l’écran) | flèches / WASD | stick gauche |
+| Courir | stick à fond, ou A tenu | J tenu | stick à fond / A |
+| Regarder | glisser à droite : change l’angle de vue | — | stick droit |
+| A (bleu) | courir, valider un dialogue | J | bouton 0 |
+| B (vert) | agir, ramasser, entrer, radio | K (ou E) | bouton 1 |
+| Rouge | pause | L / Échap | bouton 2 |
+
+- Courir ne déclenche jamais un dialogue : un A qui a servi à valider doit être relâché avant de courir.
+- Pause automatique quand on quitte l’onglet.
+- Le déplacement au toucher/clic est supprimé : seul le joystick (ou le clavier) déplace le « n ».
+- Les boutons d’action au-dessus des objets affichent [B].
+- Pas intégré : les 4 cases (le jeu garde ses 2 emplacements d’inventaire, à droite, et le bouton Fabriquer).

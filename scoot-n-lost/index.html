@@ -203,7 +203,23 @@ body #hud button::before{content:'[A]'}
 body #hud #opt2::before,body #hud #opt8::before{content:'[F]'}body #hud #again::before{content:'[R]'}
 /* grain + vignette */
 #view::before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 55%,rgba(7,3,5,.55) 100%)}
-body::after{content:'';position:fixed;inset:0;z-index:100000;pointer-events:none;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+body::after{content:'';position:fixed;inset:0;z-index:100000;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+
+/* v4 : base-commandes */
+#joy{display:none!important}
+#joystick,#boutons{opacity:.88;z-index:100004}
+#joystick{position:fixed;left:calc(22px + env(safe-area-inset-left,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:160px;cursor:grab;touch-action:none}
+#boutons{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:148px;height:176px}
+#boutons button{position:absolute;appearance:none;border:0;background:none;padding:0;margin:0;touch-action:none;display:block;cursor:pointer}
+#joystick svg,#boutons svg{display:block;width:100%;height:auto;overflow:visible}
+#btnA{width:74px;left:0;top:33px}#btnB{width:73px;right:0;bottom:0}#btnR{width:61px;right:0;top:0}
+.touche{display:none;position:absolute;left:50%;top:100%;transform:translate(-50%,2px);white-space:nowrap;font:15px/1.1 Menlo,'DejaVu Sans Mono',monospace;letter-spacing:.06em;color:#e2e2dc;text-transform:uppercase;pointer-events:none}
+@media(hover:hover) and (pointer:fine){.touche{display:block}}
+@media(max-width:380px){#joystick{width:140px;left:12px}#boutons{right:12px}}
+body #inv,body #inv{right:calc(190px + env(safe-area-inset-right,0px))!important}
+body #hud button::before,body #hud #opt2::before,body #hud #opt8::before{content:'[B]'}
+body #hud #again::before{content:'[R]'}
+@media(pointer:coarse){body::after{display:none}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute"><symbol id="redn" viewBox="0 0 119.26 126.8"><path fill="#a52334" d="M11.51,31.4c0-.41,0-11.73-.62-18.93h29.22l.82,15.64c2.88-4.73,11.11-18.11,33.75-18.11,20.37,0,29.02,12.35,31.69,19.55,2.26,6.38,2.88,11.73,2.88,31.07v56.18h-31.07V52.19c0-4.32,0-8.03-1.65-11.32-2.26-4.53-7-8.85-14.82-8.85-6.59,0-12.55,3.09-15.85,8.03-1.85,2.68-3.7,7.82-3.7,15.85v60.91H11.51V31.4Z"/></symbol></svg>
@@ -241,6 +257,163 @@ body::after{content:'';position:fixed;inset:0;z-index:100000;pointer-events:none
 </svg></div></div></div>
 </div></div>
 <div id="rot"><div class="ph"></div><div>Tourne ton téléphone<br>en mode paysage</div><div style="font-size:.6em;opacity:.7">ou touche pour jouer quand même</div></div><script>document.getElementById("rot").addEventListener("pointerdown",function(){this.classList.add("off")})</script><button id="snd" type="button">Son : oui</button>
+<div id="joystick" role="img" aria-label="Joystick, flèches ou WASD"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+<defs><clipPath id="joy-c1"><path d="M74.261 1.678C77.937 0.155 82.066 0.155 85.742 1.678L130.725 20.31C134.4 21.833 137.32 24.753 138.842 28.428L157.475 73.411C158.997 77.087 158.997 81.216 157.475 84.892L138.842 129.875C137.32 133.55 134.4 136.47 130.725 137.992L85.742 156.625C82.066 158.147 77.937 158.147 74.261 156.625L29.278 137.992C25.603 136.47 22.683 133.55 21.16 129.875L2.528 84.892C1.005 81.216 1.005 77.087 2.528 73.411L21.16 28.428C22.683 24.753 25.603 21.833 29.278 20.31L74.261 1.678Z"/></clipPath><clipPath id="joy-c2"><path d="M74.261 30.624C77.937 29.101 82.066 29.101 85.742 30.624L110.257 40.778C113.932 42.301 116.852 45.221 118.374 48.896L128.529 73.411C130.051 77.087 130.051 81.216 128.529 84.892L118.374 109.407C116.852 113.082 113.932 116.002 110.257 117.524L85.742 127.679C82.066 129.201 77.937 129.201 74.261 127.679L49.746 117.524C46.071 116.002 43.151 113.082 41.628 109.407L31.474 84.892C29.951 81.216 29.951 77.087 31.474 73.411L41.628 48.896C43.151 45.221 46.071 42.301 49.746 40.778L74.261 30.624Z"/></clipPath></defs>
+<g id="joystick-base"><g id="octogone-exterieur"><path d="M74.261 1.678C77.937 0.155 82.066 0.155 85.742 1.678L130.725 20.31C134.4 21.833 137.32 24.753 138.842 28.428L157.475 73.411C158.997 77.087 158.997 81.216 157.475 84.892L138.842 129.875C137.32 133.55 134.4 136.47 130.725 137.992L85.742 156.625C82.066 158.147 77.937 158.147 74.261 156.625L29.278 137.992C25.603 136.47 22.683 133.55 21.16 129.875L2.528 84.892C1.005 81.216 1.005 77.087 2.528 73.411L21.16 28.428C22.683 24.753 25.603 21.833 29.278 20.31L74.261 1.678Z" fill="#000" fill-opacity=".59"/><path d="M74.261 1.678C77.937 0.155 82.066 0.155 85.742 1.678L130.725 20.31C134.4 21.833 137.32 24.753 138.842 28.428L157.475 73.411C158.997 77.087 158.997 81.216 157.475 84.892L138.842 129.875C137.32 133.55 134.4 136.47 130.725 137.992L85.742 156.625C82.066 158.147 77.937 158.147 74.261 156.625L29.278 137.992C25.603 136.47 22.683 133.55 21.16 129.875L2.528 84.892C1.005 81.216 1.005 77.087 2.528 73.411L21.16 28.428C22.683 24.753 25.603 21.833 29.278 20.31L74.261 1.678Z" clip-path="url(#joy-c1)" fill="none" stroke="#6F6F6F" stroke-width="22"/></g><g id="octogone-interieur"><path d="M74.261 30.624C77.937 29.101 82.066 29.101 85.742 30.624L110.257 40.778C113.932 42.301 116.852 45.221 118.374 48.896L128.529 73.411C130.051 77.087 130.051 81.216 128.529 84.892L118.374 109.407C116.852 113.082 113.932 116.002 110.257 117.524L85.742 127.679C82.066 129.201 77.937 129.201 74.261 127.679L49.746 117.524C46.071 116.002 43.151 113.082 41.628 109.407L31.474 84.892C29.951 81.216 29.951 77.087 31.474 73.411L41.628 48.896C43.151 45.221 46.071 42.301 49.746 40.778L74.261 30.624Z" fill="#A6A6A6" fill-opacity=".38"/><path d="M74.261 30.624C77.937 29.101 82.066 29.101 85.742 30.624L110.257 40.778C113.932 42.301 116.852 45.221 118.374 48.896L128.529 73.411C130.051 77.087 130.051 81.216 128.529 84.892L118.374 109.407C116.852 113.082 113.932 116.002 110.257 117.524L85.742 127.679C82.066 129.201 77.937 129.201 74.261 127.679L49.746 117.524C46.071 116.002 43.151 113.082 41.628 109.407L31.474 84.892C29.951 81.216 29.951 77.087 31.474 73.411L41.628 48.896C43.151 45.221 46.071 42.301 49.746 40.778L74.261 30.624Z" clip-path="url(#joy-c2)" fill="none" stroke="#888" stroke-width="8"/></g></g>
+<g id="joystick-stick"><ellipse cx="80.001" cy="79.622" rx="35.431" ry="35.931" fill="#E6E6E6" stroke="#A3A0A0" stroke-width="3"/><ellipse cx="80.001" cy="79.622" rx="29.442" ry="28.944" fill="#E6E6E6" stroke="#A3A0A0" stroke-width="3"/><ellipse cx="80.001" cy="80.121" rx="22.456" ry="22.456" fill="#E6E6E6" stroke="#A3A0A0" stroke-width="3"/><ellipse cx="79.489" cy="79.665" rx="7.483" ry="7.483" fill="#626262" stroke="#A3A0A0" stroke-width="3"/></g>
+</svg><span class="touche">Flèches / WASD</span></div>
+<div id="boutons">
+<button id="btnR" aria-label="Pause, touche L"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="61" height="66" viewBox="0 0 61 66" fill="none">
+<defs><radialGradient id="R-bord" cy=".4792"><stop offset=".95" stop-color="#BF0606"/><stop offset="1" stop-color="#5F0303"/></radialGradient><radialGradient id="R-face"><stop offset=".85" stop-color="#CF4645"/><stop offset=".95" stop-color="#CF4645" stop-opacity="0"/></radialGradient></defs>
+<g id="bouton-rouge"><path id="R-socle" fill="#5F0303" d="M0 31.132V36.113A30.5 29.887 0 0 0 61 36.113V31.132Z"/><ellipse id="R-contour" cx="30.5" rx="30.5" ry="29.887" cy="31.132" fill="url(#R-bord)"/><ellipse id="R-dessus" cx="30.5" rx="30.5" ry="29.887" cy="29.887" fill="url(#R-face)"/></g>
+</svg><span class="touche" style="left:auto;right:100%;top:22px;transform:translateX(-8px)">L</span></button>
+<button id="btnB" aria-label="B : action ou saut, touche K"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="73" height="82" viewBox="0 0 73 82" fill="none">
+<defs><radialGradient id="B-bord" cy=".4792"><stop offset=".95" stop-color="#00BF4F"/><stop offset="1" stop-color="#005F27"/></radialGradient><radialGradient id="B-face"><stop offset=".85" stop-color="#3FCF7B"/><stop offset=".95" stop-color="#3FCF7B" stop-opacity="0"/></radialGradient></defs>
+<g id="bouton-B"><path id="B-socle" fill="#005F27" d="M0 38.68V44.868A36.5 37.132 0 0 0 73 44.868V38.68Z"/><ellipse id="B-contour" cx="36.5" rx="36.5" ry="37.132" cy="38.679" fill="url(#B-bord)"/><ellipse id="B-dessus" cx="36.5" rx="36.5" ry="37.132" cy="37.132" fill="url(#B-face)"/><path id="B-lettre-ombre" fill="#005F27" fill-rule="evenodd" d="M19.737 23.765L19.737 54.936C19.737 55.3 20.14 55.71 20.497 55.71L30.991 55.675C33.029 55.667 35.489 55.041 37.017 52.476C38.545 49.908 38.059 43.754 37.017 41.387C36.317 39.801 35.086 39.004 34.344 38.652C33.979 38.478 33.987 38.32 34.348 38.068C34.831 37.732 35.508 37.105 36.04 36.022C36.968 34.134 36.873 27.899 35.819 25.923C34.766 23.946 32.629 22.991 30.546 22.991L20.493 22.991C20.136 22.991 19.733 23.401 19.733 23.765L19.737 23.765ZM26.63 27.679C27.181 27.679 28.421 27.799 29.086 28.58C29.926 29.57 30.059 33.899 28.953 34.846C28.09 35.585 27.101 35.747 26.63 35.747C26.504 35.747 26.25 35.488 26.25 35.361L26.25 28.066C26.25 27.938 26.504 27.679 26.63 27.679ZM26.763 40.888C27.44 40.888 29.006 41.132 29.839 42.331C30.903 43.862 31.078 48.415 29.793 49.544C28.736 50.469 27.307 50.492 26.763 50.492C26.637 50.492 26.383 50.233 26.383 50.105L26.383 41.279C26.383 41.151 26.637 40.892 26.763 40.892L26.763 40.888Z"/><path id="B-lettre-face" fill="#008F3B" fill-rule="evenodd" d="M20.493 24.538C20.136 24.538 19.733 24.948 19.733 25.312L19.733 54.936C19.733 55.3 20.136 55.71 20.493 55.71L30.991 55.675C33.029 55.667 35.489 55.041 37.017 52.476C37.622 51.463 37.907 49.881 37.971 48.202C37.892 46.117 37.523 44.079 37.017 42.934C36.317 41.348 35.086 40.551 34.344 40.199C34.165 40.114 34.074 40.029 34.074 39.94L34.074 38.393C34.074 38.3 34.165 38.196 34.348 38.068C34.831 37.732 35.508 37.105 36.04 36.022C36.409 35.275 36.61 33.84 36.66 32.262C36.599 30.321 36.317 28.414 35.816 27.474C34.762 25.497 32.626 24.542 30.542 24.542L20.489 24.542L20.493 24.538ZM26.63 27.679C27.181 27.679 28.421 27.799 29.086 28.58C29.588 29.172 29.835 30.951 29.721 32.491C29.835 34.042 29.618 35.825 28.953 36.393C28.09 37.132 27.101 37.295 26.63 37.295C26.504 37.295 26.25 37.035 26.25 36.908L26.25 28.066C26.25 27.938 26.504 27.679 26.63 27.679ZM26.763 40.888C27.44 40.888 29.006 41.131 29.839 42.331C30.477 43.251 30.793 45.262 30.668 46.964C30.789 48.655 30.535 50.442 29.797 51.088C28.74 52.012 27.31 52.035 26.767 52.035C26.641 52.035 26.386 51.776 26.386 51.648L26.386 41.275C26.386 41.147 26.641 40.888 26.767 40.888L26.763 40.888Z"/></g>
+</svg><span class="touche">K</span></button>
+<button id="btnA" aria-label="A : courir ou parler, touche J"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="74" height="82" viewBox="0 0 74 82" fill="none">
+<defs><radialGradient id="A-bord" cy=".4792"><stop offset=".95" stop-color="#004FBF"/><stop offset="1" stop-color="#00275F"/></radialGradient><radialGradient id="A-face"><stop offset=".85" stop-color="#3F7BCF"/><stop offset=".95" stop-color="#3F7BCF" stop-opacity="0"/></radialGradient></defs>
+<g id="bouton-A"><path id="A-socle" fill="#00275F" d="M0 38.68V44.868A37 37.132 0 0 0 74 44.868V38.68Z"/><ellipse id="A-contour" cx="37" rx="37" ry="37.132" cy="38.679" fill="url(#A-bord)"/><ellipse id="A-dessus" cx="37" rx="37" ry="37.132" cy="37.132" fill="url(#A-face)"/><path id="A-lettre-ombre" fill="#00275F" fill-rule="evenodd" d="M28.764 33.218L30.583 42.81C30.644 43.135 30.286 43.572 29.958 43.572L27.287 43.572C26.96 43.572 26.601 43.135 26.663 42.81L28.478 33.218C28.498 33.121 28.748 33.121 28.767 33.218L28.764 33.218ZM32.807 23.815C32.733 23.424 32.286 23.053 31.889 23.053L25.345 23.053C24.948 23.053 24.505 23.424 24.428 23.815L18.523 54.979C18.461 55.304 18.82 55.741 19.147 55.741L23.429 55.741C23.826 55.741 24.27 55.369 24.347 54.979L25.326 49.823C25.399 49.432 25.846 49.061 26.239 49.061L30.991 49.061C31.388 49.061 31.832 49.432 31.909 49.823L32.888 54.979C32.961 55.369 33.408 55.741 33.805 55.741L38.087 55.741C38.414 55.741 38.773 55.304 38.711 54.979L32.807 23.815Z"/><path id="A-lettre-face" fill="#003B8F" fill-rule="evenodd" d="M25.349 24.6C24.952 24.6 24.509 24.971 24.432 25.362L18.72 55.509C18.839 55.644 19.001 55.741 19.151 55.741L23.433 55.741C23.83 55.741 24.274 55.369 24.351 54.979L25.33 49.823C25.403 49.432 25.85 49.061 26.243 49.061L30.995 49.061C31.392 49.061 31.835 49.432 31.913 49.823L32.891 54.979C32.965 55.369 33.412 55.741 33.809 55.741L38.091 55.741C38.245 55.741 38.403 55.644 38.522 55.509L32.811 25.362C32.737 24.971 32.29 24.6 31.893 24.6L25.349 24.6ZM28.617 33.148C28.687 33.148 28.752 33.171 28.764 33.218L30.583 42.81L30.583 44.357C30.583 44.686 30.286 45.119 29.958 45.119L27.288 45.119C26.96 45.119 26.663 44.686 26.663 44.357L26.663 42.81L28.478 33.218C28.486 33.171 28.556 33.148 28.625 33.148L28.617 33.148Z"/></g>
+</svg><span class="touche">J</span></button>
+</div>
+<script>/* ===== COMMANDES (à garder) =====
+   Commandes.x, Commandes.y      direction, de -1 à 1
+   Commandes.tenu('A')           vrai tant que A est appuyé ('A', 'B', 'rouge')
+   Commandes.quand('A', fn)      lance fn à chaque appui
+   Commandes.pousse              vrai si le stick est poussé à fond (courir)
+   Commandes.regardX, regardY    glissé à droite de l'écran, en radians depuis l'image d'avant
+   Commandes.quand('tap', fn)    tap court à droite de l'écran (interagir)
+   Commandes.caseActive          numéro de la case choisie, 1 à 4
+   Commandes.quand('case', fn)   lance fn(numéro) quand la case change */
+const Commandes = (() => {
+  const TOUCHES = { KeyJ: 'A', KeyK: 'B', KeyL: 'rouge', Escape: 'rouge' };
+  const DIRS = { ArrowLeft: [-1,0], KeyA: [-1,0], ArrowRight: [1,0], KeyD: [1,0], ArrowUp: [0,-1], KeyW: [0,-1], ArrowDown: [0,1], KeyS: [0,1] };
+  const COURSE = 31;        // rayon du stick, en pixels
+  const COURIR = .92;       // au-delà, on court
+  const PART_GAUCHE = .45;  // zone du joystick
+  const SENS_X = .0055, SENS_Y = .0045;   // sensibilité du regard, en radians par pixel
+  const ZONE_MORTE = 0.15;
+  const ENFONCEMENT = 5;    // profondeur d'appui des boutons
+
+  const $ = id => document.getElementById(id);
+  const boutons = { A: $('btnA'), B: $('btnB'), rouge: $('btnR') };
+  const sources = { A: new Set(), B: new Set(), rouge: new Set() };
+  const ecoute = {}, dirs = new Set();
+  const joy = $('joystick'), stick = $('joystick-stick');
+  const cases = [...document.querySelectorAll('.case')];
+  let doigt = null, ox = 0, oy = 0, tx = 0, ty = 0, avant = [];
+
+  const api = { x: 0, y: 0, regardX: 0, regardY: 0, regarde: false, pousse: false, mode: matchMedia('(pointer:coarse)').matches ? 'tactile' : 'clavier', caseActive: 1,
+    tenu: n => sources[n].size > 0,
+    choisir,
+    quand: (n, fn) => (ecoute[n] ||= []).push(fn) };
+  const signale = (n, v) => (ecoute[n] || []).forEach(fn => fn(v));
+
+  function appui(n, source, oui) {
+    const etait = api.tenu(n);
+    sources[n][oui ? 'add' : 'delete'](source);
+    const est = api.tenu(n);
+    if (est === etait) return;
+    // tout descend sauf le socle
+    for (const e of boutons[n].querySelectorAll('svg > g > :not([id$=socle])'))
+      e.setAttribute('transform', `translate(0 ${est ? ENFONCEMENT : 0})`);
+    boutons[n].classList.toggle('appuye', est);
+    if (est) signale(n);
+  }
+  function choisir(i) {
+    api.caseActive = (i - 1 + cases.length) % cases.length + 1;
+    cases.forEach((c, k) => c.setAttribute('aria-pressed', k + 1 === api.caseActive));
+    signale('case', api.caseActive);
+  }
+
+  // Dernier appareil utilisé : sert à choisir les textes d'aide
+  addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || joy.contains(e.target)) api.mode = 'tactile'; }, true);
+  addEventListener('keydown', () => api.mode = 'clavier', true);
+
+  // Tactile et souris
+  for (const n in boutons) {
+    const b = boutons[n];
+    b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); appui(n, 'p' + e.pointerId, true); });
+    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'])
+      b.addEventListener(t, e => appui(n, 'p' + e.pointerId, false));
+  }
+  cases.forEach((c, i) => c.addEventListener('click', () => choisir(i + 1)));
+  function viser(e) {
+    const x = (e.clientX - ox) / COURSE, y = (e.clientY - oy) / COURSE, d = Math.max(1, Math.hypot(x, y));
+    tx = x / d; ty = y / d;
+  }
+  function saisir(e) {
+    if (doigt !== null) return;
+    const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const dessus = Math.hypot(e.clientX - cx, e.clientY - cy) < r.width / 2;
+    // sur le joystick : depuis son centre ; ailleurs à gauche : depuis le doigt
+    ox = dessus ? cx : e.clientX; oy = dessus ? cy : e.clientY;
+    doigt = e.pointerId; e.currentTarget.setPointerCapture(doigt); viser(e);
+  }
+  const jeu = $('view');
+  joy.addEventListener('pointerdown', saisir);
+  jeu.addEventListener('pointerdown', e => { if (e.clientX < innerWidth * PART_GAUCHE) saisir(e); });
+  for (const z of [joy, jeu]) {
+    z.addEventListener('pointermove', e => { if (e.pointerId === doigt) viser(e); });
+    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture'])
+      z.addEventListener(n, e => { if (e.pointerId === doigt) { doigt = null; tx = ty = 0; } });
+  }
+  addEventListener('contextmenu', e => e.preventDefault());
+
+  // Droite de l'écran : glisser = regarder, tap court = interagir
+  let vue = null, dx = 0, dy = 0;
+  jeu.addEventListener('pointerdown', e => {
+    if (vue || e.clientX < innerWidth * PART_GAUCHE) return;
+    vue = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp };
+    api.regarde = true; jeu.setPointerCapture(e.pointerId);
+  });
+  jeu.addEventListener('pointermove', e => { if (vue?.id !== e.pointerId) return; dx += e.clientX - vue.x; dy += e.clientY - vue.y; vue.x = e.clientX; vue.y = e.clientY; });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    jeu.addEventListener(t, e => {
+      if (vue?.id !== e.pointerId) return;
+      const tap = t === 'pointerup' && e.timeStamp - vue.t < 250 && Math.hypot(e.clientX - vue.x0, e.clientY - vue.y0) < 12;
+      vue = null; api.regarde = false; if (tap) signale('tap');
+    });
+
+  // Clavier
+  const focus = () => Object.keys(boutons).find(n => boutons[n] === document.activeElement);
+  addEventListener('keydown', e => {
+    if (e.repeat && !DIRS[e.code]) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const n = TOUCHES[e.code] || (/^(Space|Enter)$/.test(e.code) && focus());
+    if (n) { e.preventDefault(); appui(n, e.code, true); }
+    else if (DIRS[e.code]) { e.preventDefault(); dirs.add(e.code); }
+    else if (/^Digit[1-4]$/.test(e.code)) choisir(+e.code[5]);
+  });
+  addEventListener('keyup', e => { dirs.delete(e.code); for (const n in boutons) appui(n, e.code, false); });
+  addEventListener('blur', () => { dirs.clear(); doigt = null; tx = ty = 0; for (const n in boutons) for (const s of [...sources[n]]) appui(n, s, false); });
+
+  // À appeler une fois par image
+  api.lire = () => {
+    let x = tx, y = ty;
+    for (const c of dirs) { x += DIRS[c][0]; y += DIRS[c][1]; }
+    let m = null;
+    try { m = [...navigator.getGamepads()].find(Boolean); } catch {}
+    const p = i => !!m?.buttons[i]?.pressed;
+    if (m) { x += (m.axes[0] || 0) + p(15) - p(14); y += (m.axes[1] || 0) + p(13) - p(12); }
+    // pousser le stick à fond = courir (le clavier utilise la touche de A)
+    api.pousse = Math.hypot(tx, ty) > COURIR || (!!m && Math.hypot(m.axes[0] || 0, m.axes[1] || 0) > COURIR);
+    appui('A', 'manette', p(0)); appui('B', 'manette', p(1)); appui('rouge', 'manette', p(2));
+    if (p(4) && !avant[4]) choisir(api.caseActive - 1);
+    if (p(5) && !avant[5]) choisir(api.caseActive + 1);
+    avant = { 4: p(4), 5: p(5) };
+    const d = Math.hypot(x, y), f = d < ZONE_MORTE ? 0 : 1 / Math.max(1, d);
+    api.x = x * f; api.y = y * f;
+    const vx = Math.abs(m?.axes[2]) > ZONE_MORTE ? m.axes[2] : 0, vy = Math.abs(m?.axes[3]) > ZONE_MORTE ? m.axes[3] : 0;   // stick droit
+    if (m && (vx || vy || Math.hypot(m.axes[0], m.axes[1]) > .3 || m.buttons.some(b => b.pressed))) api.mode = 'manette';
+    api.regarde = !!vue || !!(vx || vy);
+    api.regardX = dx * SENS_X - vx * .04; api.regardY = dy * SENS_Y - vy * .04; dx = dy = 0;
+    stick.setAttribute('transform', `translate(${api.x * COURSE} ${api.y * COURSE})`);
+  };
+  choisir(1);
+  return api;
+})();
+</script>
 <div id="hud"><span id="msg">Flèches / WASD ou touche l’écran · G zones · M son · R rejouer</span><button id="opt2">Détente</button><button id="opt">Suicide (E)</button><button id="again">Rejouer</button></div>
 <script>
 var COARSE=matchMedia('(pointer:coarse)').matches,HK=k=>'',VS=1,inRoom=false,Q={stage:'wait',stuff:false},GUN_TAKEN=false,NPCS=[],BUBS=[]; /* le fusil a été ramassé (il est dans l'inventaire) */
@@ -327,7 +500,7 @@ const zn=ZONES.map(z=>{const d=mk('zn');d.style.cssText=`left:${z.x}px;top:${z.y
 const HOME={c:1,r:1},cur={c:1,r:1},scrEls=[],fade=document.getElementById('fade');let radioEl=null,gunEl=null,tentEl=null;
 const mini=document.createElement('div');mini.id='mini';document.body.appendChild(mini);
 function updateMini(){mini.innerHTML=Array.from({length:COLS*ROWS},(_,i)=>`<i class="${i===cur.c+cur.r*COLS?'on':''}"></i>`).join('')}
-const LAY=new Map(),PR=[],MARG={l:760,r:760,t:850,b:500};
+const LAY=new Map(),PR=[],MARG={l:700,r:700,t:780,b:420};
 function layerFor(c,r){const k=c+','+r;let L=LAY.get(k);if(L)return L;
  const el=document.createElement('div');el.className='lay';el.style.cssText='position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d';
  const sc=SCREENS[k],recs=[];L={el,recs,c,r};addSea(c,el,r);
@@ -345,7 +518,7 @@ function buildScreen(){scrEls.splice(0).forEach(e=>e.remove());detachLayers();PR
  world.style.background='var(--ground)';radioEl=null;gunEl=null;tentEl=null;
  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const c=cur.c+dc,r=cur.r+dr;if(c<0||c>=COLS||r<0||r>=ROWS)continue;const L=layerFor(c,r),ox=dc*W,oy=dr*H,isCur=!dc&&!dr;
   L.el.style.left=ox+'px';L.el.style.top=oy+'px';world.appendChild(L.el);
-  L.recs.forEach(q=>{if(!q.el.parentNode)return;const ax=q.x+ox,ay=q.y+oy,vis=isCur||(ax>-MARG.l&&ax<W+MARG.r&&ay>-MARG.t&&ay<H+MARG.b);q.el.style.display=vis?'':'none';if(!vis)return;
+  L.recs.forEach(q=>{if(!q.el.parentNode)return;const ax=q.x+ox,ay=q.y+oy,kk=(q.t==='herbe'||q.t==='chemin')?.5:1,vis=isCur||(ax>-MARG.l*kk&&ax<W+MARG.r*kk&&ay>-MARG.t*kk&&ay<H+MARG.b*kk);q.el.style.display=vis?'':'none';if(!vis)return;
    if(isCur){if(q.t==='radio')radioEl=q.el;if(q.t==='fusil')gunEl=q.el;if(q.t==='tente')tentEl=q.el}
    PR.push({el:q.el,x:ax,y:ay,w:q.w,h:q.h,t:q.t});const f=FOOT[q.t];if(f&&ax>-300&&ax<W+300&&ay>-300&&ay<H+300){const rx=q.w*f[0];SOL.push({x:ax,y:ay-2,rx,ry:f[1]||rx*.5,t:q.t})}})}
  resolveHero();BUBS.splice(0).forEach(e=>{if(e.bub){e.bub.el.remove();e.bub=null}});NPCS=[];if(Q.stage==='hitch')makeFollowers();else if(cur.c===2&&cur.r===0)makeNpcs();splat.innerHTML='';stains.splice(0);parts.splice(0).forEach(q=>q.el.remove());updateMini()}
@@ -367,7 +540,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowd
  keys[k]=1;S.tx=null});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 again.addEventListener('click',()=>{sfx.start();reset()});
-view.addEventListener('pointerdown',e=>{sfx.start();if(state==='talk'){nextLine();return}if(state!=='play')return;if(inRoom){const o=roomHit(e);if(o){roomAct(o);return}}if(e.pointerType==='mouse')setTarget(e,true)});
+view.addEventListener('pointerdown',e=>{sfx.start();if(state==='talk'){nextLine();return}if(state!=='play')return;if(inRoom){const o=roomHit(e);if(o){roomAct(o);return}}});
 /* ===== COLLISIONS : ellipses au sol (pieds des décors) ===== */
 function buildSolids(sc){SOL.length=0;if(inRoom)return;sc.props.forEach(p=>{const f=FOOT[p.type];if(!f)return;const w=(p.tex?HSIZE[p.tex]:SIZES[p.type])[0],rx=w*f[0];SOL.push({x:p.x,y:p.y-2,rx,ry:f[1]||rx*.5,t:p.type})});
  resolveHero()}
@@ -389,12 +562,12 @@ function steer(dx,dy,d){const L=Math.min(d,200);let best=null,bt=9;
  if(!best)return[dx,dy];let nx=best.qx,ny=best.qy;const nl=Math.hypot(nx,ny);
  if(nl<.12){const ul=Math.hypot(best.ux,best.uy)||1;if(!S.sd)S.sd=Math.sign(dx*(S.ty-best.o.y)-dy*(S.tx-best.o.x))||1;nx=-best.uy/ul*S.sd;ny=best.ux/ul*S.sd}else{nx/=nl;ny/=nl;S.sd=Math.sign(nx*best.uy-ny*best.ux)*-1||S.sd}
  const wx=best.o.x+nx*1.4*best.a,wy=best.o.y+ny*1.4*best.b,vx=wx-S.x,vy=wy-S.y,vl=Math.hypot(vx,vy)||1;return[vx/vl,vy/vl]}
-const QS=new URLSearchParams(location.search),TILT0=+(QS.get('tilt')||48),PERS=+(QS.get('pers')||1700);let CAMYs=null,CAMXl=0,CAMYl=0,TILT=TILT0,CAMX=800,CAMY=560,PXs=0,PYs=0,HPY=560;
+const QS=new URLSearchParams(location.search),TILT0=+(QS.get('tilt')||48),PERS=+(QS.get('pers')||1700);let TILTU=+(new URLSearchParams(location.search).get('tilt')||48),CAMYs=null,CAMXl=0,CAMYl=0,TILT=TILT0,CAMX=800,CAMY=560,PXs=0,PYs=0,HPY=560;
 /* écran -> sol (inverse de la projection) et sol+hauteur -> écran */
 function unproject(sx,sy){const dx=sx-PXs,dy=sy-PYs,t=TILT*Math.PI/180,sn=Math.sin(t),cs=Math.cos(t);const v=dy*PERS/(PERS*cs+dy*sn),u=dx*(PERS-v*sn)/PERS;return[CAMX+u/VS,CAMY+v/VS]}
 function projectPt(x,y,h){const t=TILT*Math.PI/180,u=(x-CAMX)*VS,v=(y-CAMY)*VS,z=v*Math.sin(t),k=PERS/(PERS-z);return[PXs+u*k,PYs+(v*Math.cos(t)-(h||0)*VS)*k]}
 function setTarget(e,ping_){const g=unproject(e.clientX,e.clientY);S.tx=Math.max(40,Math.min(W-40,g[0]));S.ty=Math.max(110,Math.min(H-20,g[1]));if(S.tx<130)S.tx=40;else if(S.tx>W-130)S.tx=W-40;if(S.ty<170)S.ty=110;else if(S.ty>H-70)S.ty=H-20;S.sd=0;S.sk=0;{const q=snapOut(S.tx,S.ty);S.tx=q[0];S.ty=q[1]}if(ping_){ping.style.left=S.tx+'px';ping.style.top=S.ty+'px';ping.classList.remove('on');void ping.offsetWidth;ping.classList.add('on')}}
-view.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&inRoom)view.style.cursor=roomHit(e)?'pointer':'';else if(view.style.cursor)view.style.cursor='';if(e.pointerType==='mouse'&&e.buttons&&state==='play'&&!(inRoom&&roomHit(e)))setTarget(e,false)});
+view.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&inRoom)view.style.cursor=roomHit(e)?'pointer':'';else if(view.style.cursor)view.style.cursor='';});
 /* ===== SCÈNE VOITURE ===== */
 function startCar(){state='warn';warnT=0;S.tx=null;for(const k in keys)keys[k]=0;
  dir=S.x<W/2?-1:1;S.face=1;carX=dir===1?camX-CAR.w:camX+view.clientWidth/VS+CAR.w;bang.style.display='block';bang.style.left=S.x+'px';bang.style.top=S.y+'px';
@@ -678,14 +851,15 @@ function roomHit(e){if(!inRoom||state!=='play')return null;const r=world.getBoun
 /* ===== BOUCLE ===== */
 let last=performance.now();
 function frame(now){
+ Commandes.lire();if(!Commandes.tenu('A'))ACONS=false;if(PAUSED){last=now;requestAnimationFrame(frame);return}
  let dt=Math.min(.05,(now-last)/1000);last=now;if(S.freeze>0){S.freeze-=dt;dt=0}
  let moving=false,pose=null;
  if(state!=='play'){S.vx=0;S.vy=0}
  if(state==='play'){
-  let dx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a||keys.q?1:0),dy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w||keys.z?1:0);if(JOY.on&&!dx&&!dy){dx=JOY.x;dy=JOY.y}
+  let dx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a||keys.q?1:0),dy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w||keys.z?1:0);let CMD=false;if(!dx&&!dy&&(Commandes.x||Commandes.y)){dx=Commandes.x;dy=Commandes.y;CMD=true}
   let tgt=false;if(S.tx!==null&&!dx&&!dy){const vx=S.tx-S.x,vy=S.ty-S.y,d=Math.hypot(vx,vy);if(d>8){dx=vx/d;dy=vy/d;tgt=true;const q=steer(dx,dy,d);dx=q[0];dy=q[1]}else{S.tx=null;S.sd=0}}
   const len=Math.hypot(dx,dy);moving=len>0;
-  {const wx=len?dx/len*310:0,wy=len?dy/len*310:0,k=Math.min(1,dt*(len?18:22));S.vx+=(wx-S.vx)*k;S.vy+=(wy-S.vy)*k}
+  {const SPD=310*(Commandes.pousse||(Commandes.tenu('A')&&!ACONS)?1.6:1),mg=CMD?Math.min(1,len):1,wx=len?dx/len*SPD*mg:0,wy=len?dy/len*SPD*mg:0,k=Math.min(1,dt*(len?18:22));S.vx+=(wx-S.vx)*k;S.vy+=(wy-S.vy)*k}
   const sp=Math.hypot(S.vx,S.vy);
   if(moving||sp>25){if(len){dx/=len;dy/=len}const ox=S.x,oy=S.y;if(inRoom){S.x=Math.max(40,Math.min(W-40,S.x+S.vx*dt));S.y=Math.max(110,Math.min(H-20,S.y+S.vy*dt))}else moveHero(S.vx*dt,S.vy*dt);
    if(tgt&&dt>0){if(Math.hypot(S.x-ox,S.y-oy)<sp*dt*.3){S.sk+=dt;if(S.sk>.35){S.tx=null;S.sk=0}}else S.sk=0}
@@ -808,7 +982,7 @@ if(dy<-.2)S.face=-1;else if(dy>.2||Math.abs(dx)>.2)S.face=1;if(inRoom)roomClamp(
  VS=Math.max(.45,Math.min(1,view.clientHeight/640,view.clientWidth/900));if(inRoom)VS=Math.max(.3,Math.min(1.15,view.clientWidth/1180,view.clientHeight/940));if(VS!==VS_){VS_=VS;document.documentElement.style.setProperty('--vs',VS)}const vw=view.clientWidth/VS,vh=view.clientHeight/VS;S.shake*=Math.pow(.0005,dt);
  if(HV.on&&state==='hshot')HV.cam=(S.x+carX)/2;else if(HV.on&&!HV.alone&&NPCS.length&&(state==='hwarn'||state==='hcar')){const fx_=NPCS[NPCS.length-1].tx;HV.cam=S.x+(fx_-S.x)*.3}else HV.cam=state==='talk'&&TALK.cx!==undefined?TALK.cx:S.x;if(state==='talk')HV.cd=1;else if(HV.cd>0)HV.cd-=dt;HV.cx=HV.cx===undefined?HV.cam:HV.cx+(HV.cam-HV.cx)*Math.min(1,dt*(HV.cd>0||HV.on&&(state==='hwarn'||state==='hcar'||state==='hshot'||state==='hit')?4:60));
  {const wv=view.clientWidth,hv=view.clientHeight;PXs=wv/2;PYs=hv*.66;
-  const tt=inRoom?0:TILT0;if(inRoom!==window._ir){window._ir=inRoom;TILT=tt;CAMYs=null}TILT+=(tt-TILT)*Math.min(1,dt*6);if(Math.abs(tt-TILT)<.05)TILT=tt;
+  TILTU=Math.max(34,Math.min(62,TILTU+Commandes.regardY*57));const tt=inRoom?0:TILTU;if(inRoom!==window._ir){window._ir=inRoom;TILT=tt;CAMYs=null}TILT+=(tt-TILT)*Math.min(1,dt*6);if(Math.abs(tt-TILT)<.05)TILT=tt;
   world.style.transformStyle=TILT>.01?'preserve-3d':'flat';view.classList.toggle('flat3',TILT<.5);
   if(inRoom){CAMX=(ROOM.x0+ROOM.x1)/2;CAMY=(ROOM.y0+ROOM.y1)/2+25;PYs=hv/2}
   else{const lx=S.vx*.22,ly=S.vy*.16;if(CAMYs===null||Math.abs(CAMYs-S.y)>420){CAMYs=S.y;CAMXl=0}CAMXl+=(lx-CAMXl)*Math.min(1,dt*4);CAMYl+=(ly-CAMYl)*Math.min(1,dt*4);CAMYs+=(S.y-CAMYs)*Math.min(1,dt*9);
@@ -845,7 +1019,20 @@ requestAnimationFrame(frame);
 })();
 (function(){const b=document.getElementById('snd');b.addEventListener('pointerdown',e=>{e.stopPropagation()});b.addEventListener('click',()=>{sfx.start();sfx.mute();b.textContent=muted?'Son : non':'Son : oui'})})();
 /* ===== TERMINAL : écrans de texte, joystick, anti double-clic, bouton sur l'objet ===== */
-const JOY={on:false,x:0,y:0};
+const JOY={on:false,x:0,y:0};let ACONS=false,PAUSED=false;
+const pauseEl=document.createElement('div');pauseEl.id='pausel';pauseEl.className='ovl';pauseEl.style.cssText='display:none;opacity:0;transition:opacity .3s';document.body.appendChild(pauseEl);
+function canPause(){return !(state==='title'||state==='tuto'||overOn||endo.style.display==='flex')}
+function setPause(v){if(v===PAUSED)return;if(v&&!canPause())return;PAUSED=v;
+ if(v){try{AU.main.pause()}catch(e){}pauseEl.style.display='flex';void pauseEl.offsetWidth;pauseEl.style.opacity=1;termRun(pauseEl,[['dim','$ kill -STOP n'],['ok','[OK] Paused scoot-n-lost.service'],['imp','PAUSE']],'rouge ou A pour reprendre')}
+ else{try{AU.main.play().catch(()=>{})}catch(e){}pauseEl.style.opacity=0;setTimeout(()=>{if(!PAUSED)pauseEl.style.display='none'},300)}}
+pauseEl.addEventListener('pointerdown',()=>{setPause(false);ACONS=true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
+const FKEY=k=>dispatchEvent(new KeyboardEvent('keydown',{key:k}));
+Commandes.quand('rouge',()=>setPause(!PAUSED));
+Commandes.quand('A',()=>{ACONS=true;if(PAUSED){setPause(false);return}if(state==='talk'){nextLine();return}if(overOn){reset();return}ACONS=false});
+const actionB=()=>{if(PAUSED)return;if(state==='play'&&!inRoom&&nearR())FKEY('f');else FKEY('e')};
+Commandes.quand('B',actionB);
+Commandes.quand('tap',()=>{if(state==='play')actionB()});
 function termRun(el,lines,help){let t=el.querySelector(':scope>.term');if(t)t.remove();t=document.createElement('div');t.className='term';el.appendChild(t);const id=el._tid=(el._tid||0)+1;let i=0;
  const row=(c,h)=>{const d=document.createElement('div');if(c)d.className=c;d.innerHTML=h;t.appendChild(d);return d};
  const fmt=l=>{const m=/^\[(OK|FAILED|WARN)\]\s?(.*)$/.exec(l[1]);if(!m)return l[1];const k=m[1];return (k==='OK'?'[  <span class="ok">OK</span>  ] ':k==='WARN'?'[ <span class="err">WARN</span> ] ':'[<span class="err">FAILED</span>] ')+m[2]};
@@ -853,7 +1040,7 @@ function termRun(el,lines,help){let t=el.querySelector(':scope>.term');if(t)t.re
   const l=lines[i++];row(l[0],fmt(l));setTimeout(step,Math.random()<.18?120+Math.random()*180:14+Math.random()*50)};step()}
 const HELPGO=()=>COARSE?'touche l’écran pour continuer':'appuie sur une touche ou clique pour continuer';
 function termTitle(){termRun(title,[['dim','scoot-n-lost 1.0 — boot'],['ok','[OK] Started scoot-n-lost.service'],['ok','[OK] Mounted /dev/typo'],['dim','     chargement des lettres… 33 glyphes'],['ok','[OK] Reached target carte-papier'],['ok','[OK] Started n.service (sprite dessiné à la main)'],['err','[WARN] route: véhicules non surveillés'],['imp','scoot n Lost']],HELPGO())}
-function termTuto(){termRun(title,[['dim','$ man scoot'],['imp','AIDE'],['','- touche l’écran : le personnage va où tu veux'],['','- pour changer d’écran : touche le bord de la carte'],['','- pour donner un objet : prends-le avec le doigt dans l’inventaire'],['','- quand un bouton apparaît : appuie dessus']],HELPGO())}
+function termTuto(){termRun(title,[['dim','$ man scoot'],['imp','AIDE'],['','- joystick : bouger (à fond, ou A tenu : courir)'],['','- B : agir, ramasser, entrer'],['','- glisser à droite : changer l’angle de vue'],['','- rouge : pause']],HELPGO())}
 function termOver(){termRun(over,[['err','[FAILED] n.service: processus terminé'],['dim','     cause: contact fatal'],['ok','[OK] Stopped scoot-n-lost.service'],['imp','GAME OVER']],COARSE?'touche l’écran pour rejouer':'R ou clic pour rejouer')}
 function termEnd(n){termRun(endo,[['ok','[OK] Reached target fin'],['dim','     page '+n+' trouvée'],['imp','Aller à la page '+n]],'touche l’écran pour retourner au menu de la machine')}
 termTitle();
