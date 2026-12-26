@@ -1,0 +1,24 @@
+/* ===== PORTAGE 3D : sol incliné + sprites 2D « debout » (perspective CSS réelle) ===== */
+:root{--tilt:44deg}
+#view{background:#29131a}
+#world{transform-style:preserve-3d;transform-origin:0 0}
+/* tout ce qui se tient debout sur le sol : pivot = les pieds, contre-rotation de l'inclinaison du sol */
+.prop:not([data-t=chemin]),.car{transform-origin:50% 100%;rotate:1 0 0 calc(var(--tilt)*-1)}
+#hero{transform-style:preserve-3d}
+#body{rotate:1 0 0 calc(var(--tilt)*-1)}
+.half{transform-style:preserve-3d}
+.hu{position:absolute;inset:0;transform-origin:50% 100%;rotate:1 0 0 calc(var(--tilt)*-1)}
+/* plan « vertical » passant par les pieds du n : accueille « ! », fusil, flash, fumée, radio qui lévite… */
+#hp{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;rotate:1 0 0 calc(var(--tilt)*-1);transform:translateZ(1.5px);transform-style:preserve-3d}
+#hp .prop{rotate:none}
+/* bulles de texte : à l'écran, ancrées sur la position projetée du personnage */
+#bubs{position:fixed;inset:0;pointer-events:none;z-index:100005;overflow:hidden}
+/* brume de distance : le haut de l'écran se fond dans la couleur du sol (2 couleurs seulement) */
+#view::after{content:'';position:absolute;left:0;right:0;top:0;height:26%;pointer-events:none;background:linear-gradient(#29131a 0%,rgba(41,19,26,.75) 30%,rgba(41,19,26,0) 100%)}
+#view.flat3::after{display:none}
+/* calques posés sur le sol : ordre fixe (chemins < mer < route < taches de sang), sans z-fighting */
+.prop[data-t=chemin]{translate:0 0 .1px}
+.sea{translate:0 0 .2px}
+.sealim{translate:0 0 .25px}
+#road{translate:0 0 .3px}
+#splat{translate:0 0 .5px}
