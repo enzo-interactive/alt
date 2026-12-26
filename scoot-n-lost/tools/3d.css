@@ -23,4 +23,17 @@
 #road{translate:0 0 .3px}
 #splat{translate:0 0 .5px}
 .prop{transition:opacity .25s}
-.prop.occl{opacity:.3!important}
+.prop.occl{opacity:.38!important}
+
+/* v3 */
+.lay{position:absolute;transform-style:preserve-3d}
+.prop,.car,#hero,#hp{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#world{will-change:transform}
+.gsh{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(235,231,218,.15),rgba(235,231,218,.05) 60%,rgba(235,231,218,0));pointer-events:none;translate:0 0 .12px}
+#mini{display:none!important}
+body #inv{left:auto!important;right:calc(14px + env(safe-area-inset-right,0px))!important;flex-direction:row-reverse}
+body #hud button::before{content:'[A]'}
+body #hud #opt2::before,body #hud #opt8::before{content:'[F]'}body #hud #again::before{content:'[R]'}
+/* grain + vignette */
+#view::before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 55%,rgba(7,3,5,.55) 100%)}
+body::after{content:'';position:fixed;inset:0;z-index:100000;pointer-events:none;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}

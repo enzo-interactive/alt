@@ -16,8 +16,8 @@ Ouvre `index.html` dans un navigateur (ou publie le dossier sur GitHub Pages).
 
 ## Réglages (dans l’adresse)
 
-- `index.html?tilt=54` : inclinaison du sol en degrés (0 = vue du dessus comme en 2D, 60 = très couché). Défaut : 54.
-- `index.html?pers=1400` : force de la perspective (plus petit = plus fort, plus grand = plus plat). Défaut : 1400.
+- `index.html?tilt=54` : inclinaison du sol en degrés (0 = vue du dessus comme en 2D, 60 = très couché). Défaut : 48.
+- `index.html?pers=1400` : force de la perspective (plus petit = plus fort, plus grand = plus plat). Défaut : 1700.
 - Exemple : `index.html?tilt=36&pers=2600` (vue plus douce).
 
 ## Comment ça marche
@@ -65,3 +65,13 @@ Palette : brun `#29131a`, crème `#ebe7da` (+ bleu des écrans titre/game over e
 - Polices chargées depuis jsDelivr (@fontsource) ; hors ligne, le navigateur utilise une police mono de secours.
 - Pas fait : « glisser pour regarder » et bouton pause (le jeu n’a pas de caméra libre ni de pause) ; le son reste cliquable en haut à gauche.
 - `tools/patch_terminal.py` : déjà appliqué à `2d/index.html` (ne pas relancer).
+
+## Version 3
+
+- **Une seule grande carte** : plus de changement d’écran ni de fondu. Les écrans voisins sont affichés autour du joueur et la caméra suit sans coupure (fait dans `tools/build3d.py`, la version `2d/` garde ses écrans séparés).
+- **Joystick seul** sur mobile : toucher l’écran ne déplace plus le « n » (la souris peut encore cliquer sur ordinateur). Inventaire à droite.
+- Boutons d’action en **[A]** (le bouton [F] de la radio reste [F]). Au clavier, la touche E fonctionne toujours (A sert à aller à gauche).
+- Lettre **g** posée sur le sol.
+- Maison : la salle s’ouvre à plat sans déformation, et la maison ne devient plus translucide pendant qu’on y entre.
+- Stabilité : décors en cache (plus de reconstruction à chaque écran), translucidité sans clignotement, faces cachées masquées.
+- Graphismes : vignette, grain léger, halo au sol sous les arbres et rochers. Perspective plus douce (48°, 1700).
