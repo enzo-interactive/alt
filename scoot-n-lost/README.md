@@ -109,3 +109,5 @@ Les commandes viennent de `base-commandes.zip` (copie dans `tools/base-commandes
 
 - v11 bulles : textures du kit (petite pour les textes très courts, large sinon), texte découpé en pages, petit A en bas à gauche pour continuer.
 - v12 mobile : commandes plus petites, perspective plus douce (40°), plus de dégradés en bandes (grain de dithering), texte non agrandi par le navigateur.
+
+- Fin : après le compteur de points, la phrase « Aller à la page 34 » s’affiche.

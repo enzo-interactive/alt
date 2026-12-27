@@ -189,16 +189,17 @@ pauseEl.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;
 rep("function endText(n){termEnd(n);menuOn();document.getElementById('endt').textContent='Aller à la page '+n;endo.style.display='flex';void endo.offsetWidth;endo.style.opacity=1}",
 """function endText(n){menuOn();endo.style.display='flex';void endo.offsetWidth;endo.style.opacity=1;endPts(n===35?272:722)}
 function endPts(P){let box=endo.querySelector(':scope>.pts');if(box)box.remove();box=document.createElement('div');box.className='pts';
- box.innerHTML='<div class="pn">000</div><div class="pw">points</div><div class="pm" style="visibility:hidden">&gt; retour au menu système</div>';endo.appendChild(box);
+ box.innerHTML='<div class="pn">000</div><div class="pw">points</div><div class="pg" style="visibility:hidden">Aller à la page 34</div><div class="pm" style="visibility:hidden">&gt; retour au menu système</div>';endo.appendChild(box);
  const pn=box.querySelector('.pn'),pm=box.querySelector('.pm');endo._ready=false;const T=3200,t0=performance.now();let done=false;
- const fin=()=>{if(done)return;done=true;pn.textContent=String(P).padStart(3,'0');pn.classList.add('ok');pm.style.visibility='visible';endo._ready=true};
+ const fin=()=>{if(done)return;done=true;pn.textContent=String(P).padStart(3,'0');pn.classList.add('ok');pm.style.visibility='visible';box.querySelector('.pg').style.visibility='visible';endo._ready=true};
  endo._skip=fin;const tick=now=>{if(done)return;const k=Math.min(1,(now-t0)/T),e=1-Math.pow(1-k,3);
   pn.textContent=String(Math.round(P*e)).padStart(3,'0');if(k<1)requestAnimationFrame(tick);else fin()};requestAnimationFrame(tick)}""")
 rep("const replay=()=>{if(goneEnd)return;","const replay=()=>{if(goneEnd)return;if(!endo._ready){endo._skip&&endo._skip();endo._sk=performance.now();return}if(performance.now()-(endo._sk||0)<500)return;")
 PTSCSS=""" body #endo>.pts{display:block!important}
  #endo .pn{font:700 clamp(110px,30vw,380px)/.85 'Ubuntu Mono',ui-monospace,Menlo,Consolas,monospace;color:#ebe7da;letter-spacing:0;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(236,236,230,.18)}
  #endo .pn.ok{animation:pok .5s steps(2) 1}
- #endo .pw{font:400 clamp(28px,6vw,72px)/1 'Ubuntu Mono',ui-monospace,Menlo,Consolas,monospace;color:#ebe7da;margin:.1em 0 .9em .1em}
+ #endo .pw{font:400 clamp(28px,6vw,72px)/1 'Ubuntu Mono',ui-monospace,Menlo,Consolas,monospace;color:#ebe7da;margin:.1em 0 .45em .1em}
+ #endo .pg{font:400 clamp(18px,2.6vw,34px)/1.2 'Ubuntu Mono',ui-monospace,Menlo,Consolas,monospace;color:#ebe7da;margin:0 0 1.1em .12em}
  #endo .pm{font:400 clamp(13px,1.5vw,19px)/1.4 'Ubuntu Mono',ui-monospace,monospace;color:#8f8f8a}
  @keyframes pok{50%{opacity:.35}}
 """
