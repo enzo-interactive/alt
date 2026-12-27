@@ -339,5 +339,22 @@ rep("function menuOn(){try{AU.main.pause();AU.menu.loop=true;AU.menu.volume=.85;
 rep("(state==='title'||state==='tuto'?AU.menu:AU.main).play().catch(()=>{})","if(state!=='title'&&state!=='tuto')AU.main.play().catch(()=>{})")
 rep("function startGame(){if(state==='title'){state='tuto';title.innerHTML=TUTO;termTuto();try{sfx.start()}catch(e){}if(COARSE){try{const de=document.documentElement;(de.requestFullscreen?de.requestFullscreen({navigationUI:'hide'}):Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}return}if(state!=='tuto')return;","function startGame(){if(state==='title')state='tuto';if(state!=='tuto')return;")
 
+# ===== v14 : plein écran automatique (téléphone) + recouvrement des raccords entre zones =====
+rep('</head>','<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#070707"></head>')
+FULLJS=r"""
+(function(){if(!matchMedia('(pointer:coarse)').matches)return;const de=document.documentElement;
+ const isFull=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ function goFull(){if(isFull())return;const rf=de.requestFullscreen||de.webkitRequestFullscreen;if(!rf)return;
+  try{const p=rf.call(de,{navigationUI:'hide'});const lk=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
+   if(p&&p.then)p.then(lk).catch(()=>{});else lk()}catch(e){}}
+ ['pointerup','touchend','click'].forEach(ev=>addEventListener(ev,goFull,{capture:true,passive:true}));
+})();
+"""
+rep('</script>\n</body>','</script><script>'+FULLJS+'</script>\n</body>') if '</script>\n</body>' in s else rep('</body>','<script>'+FULLJS+'</script></body>')
+# raccords : la route déborde de 2 px de chaque côté, la limite de mer aussi
+rep("rd.style.left=(c?0:SEA_W)+'px';rd.style.width=(W-(c?0:SEA_W))+'px'","rd.style.left=(c?-2:SEA_W-2)+'px';rd.style.width=(W-(c?0:SEA_W)+4)+'px'")
+rep("for(let i=0;i<Math.ceil(W/ROAD.tile);i++){const t=document.createElement('div');t.className='tile'+(ROAD.src?' has':'');t.style.cssText=`width:${ROAD.tile}px;height:${ROAD.h}px`;t.innerHTML=ROAD.src?`<img src=\"${ROAD.src}\" alt=\"\">`:'route';rd.appendChild(t)}","for(let i=0;i<Math.ceil((W+4)/ROAD.tile);i++){const t=document.createElement('div');t.className='tile'+(ROAD.src?' has':'');t.style.cssText=`width:${ROAD.tile}px;height:${ROAD.h}px`;t.innerHTML=ROAD.src?`<img src=\"${ROAD.src}\" alt=\"\">`:'route';if(((c%2+2)+i)%2)t.firstChild.style.transform='scaleX(-1)';rd.appendChild(t)}")
+rep("l.style.cssText=`left:${SEA_W-e.xm*s}px;top:0;height:${H}px`;host.appendChild(l)}","l.style.cssText=`left:${SEA_W-e.xm*s}px;top:-2px;height:${H+4}px`;host.appendChild(l)}") if "l.style.cssText=`left:${SEA_W-e.xm*s}px;top:0;height:${H}px`;host.appendChild(l)}" in s else None
+
 open(OUT,'w',encoding='utf8').write(s)
 print('ok',len(s))

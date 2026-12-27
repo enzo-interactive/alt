@@ -113,3 +113,5 @@ Les commandes viennent de `base-commandes.zip` (copie dans `tools/base-commandes
 - Fin : après le compteur de points, la phrase « Aller à la page 34 » s’affiche.
 
 - v13 : fond sonore = tourterelle (boucle sans coupure), plus de musique de menu, écran d’aide supprimé, mobile = même rendu que PC (perspective 48°).
+
+v14 : plein écran auto au 1er toucher (Android ; iPhone = « Sur l'écran d'accueil »), raccords de route/mer recouverts de 2 px, route en miroir une zone sur deux (plus de saut de lignes).

@@ -292,7 +292,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  body #hud button:not(#again)::before{width:46px!important;height:50px!important}
  .touche{display:none!important}
 }
-</style></head>
+</style><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#070707"></head>
 <body>
 <svg width="0" height="0" style="position:absolute"><symbol id="redn" viewBox="0 0 119.26 126.8"><path fill="#a52334" d="M11.51,31.4c0-.41,0-11.73-.62-18.93h29.22l.82,15.64c2.88-4.73,11.11-18.11,33.75-18.11,20.37,0,29.02,12.35,31.69,19.55,2.26,6.38,2.88,11.73,2.88,31.07v56.18h-31.07V52.19c0-4.32,0-8.03-1.65-11.32-2.26-4.53-7-8.85-14.82-8.85-6.59,0-12.55,3.09-15.85,8.03-1.85,2.68-3.7,7.82-3.7,15.85v60.91H11.51V31.4Z"/></symbol><symbol id="vomn" viewBox="0 0 119.26 126.8"><path fill="#d6e46c" d="M11.51,31.4c0-.41,0-11.73-.62-18.93h29.22l.82,15.64c2.88-4.73,11.11-18.11,33.75-18.11,20.37,0,29.02,12.35,31.69,19.55,2.26,6.38,2.88,11.73,2.88,31.07v56.18h-31.07V52.19c0-4.32,0-8.03-1.65-11.32-2.26-4.53-7-8.85-14.82-8.85-6.59,0-12.55,3.09-15.85,8.03-1.85,2.68-3.7,7.82-3.7,15.85v60.91H11.51V31.4Z"/></symbol></svg>
 <div id="fl"></div><div id="fade"></div>
@@ -589,8 +589,8 @@ const LAY=new Map(),PR=[],MARG={l:700,r:700,t:780,b:420};
 function layerFor(c,r){const k=c+','+r;let L=LAY.get(k);if(L)return L;
  const el=document.createElement('div');el.className='lay';el.style.cssText='position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d';
  const sc=SCREENS[k],recs=[];L={el,recs,c,r};addSea(c,el,r);
- if(r===0){const rd=document.createElement('div');rd.id='road';rd.style.height=ROAD.h+'px';rd.style.top=ROAD.y+'px';rd.style.left=(c?0:SEA_W)+'px';rd.style.width=(W-(c?0:SEA_W))+'px';rd.style.overflow='hidden';
-  for(let i=0;i<Math.ceil(W/ROAD.tile);i++){const t=document.createElement('div');t.className='tile'+(ROAD.src?' has':'');t.style.cssText=`width:${ROAD.tile}px;height:${ROAD.h}px`;t.innerHTML=ROAD.src?`<img src="${ROAD.src}" alt="">`:'route';rd.appendChild(t)}
+ if(r===0){const rd=document.createElement('div');rd.id='road';rd.style.height=ROAD.h+'px';rd.style.top=ROAD.y+'px';rd.style.left=(c?-2:SEA_W-2)+'px';rd.style.width=(W-(c?0:SEA_W)+4)+'px';rd.style.overflow='hidden';
+  for(let i=0;i<Math.ceil((W+4)/ROAD.tile);i++){const t=document.createElement('div');t.className='tile'+(ROAD.src?' has':'');t.style.cssText=`width:${ROAD.tile}px;height:${ROAD.h}px`;t.innerHTML=ROAD.src?`<img src="${ROAD.src}" alt="">`:'route';if(((c%2+2)+i)%2)t.firstChild.style.transform='scaleX(-1)';rd.appendChild(t)}
   el.prepend(rd)}
  sc.props.forEach(p=>{if(p.type==='panneau')return;if(p.type==='fusil'&&GUN_TAKEN)return;const [w,h]=p.tex?HSIZE[p.tex]:SIZES[p.type],src=p.src||(p.tex?TEX(p.tex):TEXMAP[p.type]?TEX(TEXMAP[p.type]):null),d=document.createElement('div');d.className='prop'+(src?' has':'');d.dataset.t=p.type;
   d.style.cssText=`left:${p.x}px;top:${p.y}px;width:${w}px;height:${h}px;--w:${w}px;--h:${h}px;z-index:${p.z!==undefined?p.z:Math.round(p.y)};opacity:${p.op||1};transform:rotate(${p.rot||0}deg) scaleX(${p.fx||1})`;
@@ -725,7 +725,7 @@ function addSea(c,host,rr){host=host||world;rr=rr===undefined?cur.r:rr;if(c>0)re
  for(let y=-10;y<H;y+=34+R()*70){const w=380+R()*300,i=document.createElement('img');i.className='w';i.src=TEX('vague_'+(1+Math.floor(R()*3)));
   i.style.cssText=`width:${w}px;left:${R()<.5?-R()*(w-220):SEA_W-w+(R()-.5)*60}px;top:${y}px;opacity:${.4+R()*.45};--dx:${30+R()*70}px;--dy:${(R()-.5)*10}px;--t:${7+R()*9}s;--d:${-R()*10}s;--fx:${R()<.5?-1:1}`;d.appendChild(i)}
  host.appendChild(d);
- const l=document.createElement('img');l.className='sealim';l.src=TEX('limite_mer');l.style.cssText=`left:${SEA_W-e.xm*s}px;top:0;height:${H}px`;host.appendChild(l)}
+ const l=document.createElement('img');l.className='sealim';l.src=TEX('limite_mer');l.style.cssText=`left:${SEA_W-e.xm*s}px;top:-2px;height:${H+4}px`;host.appendChild(l)}
 const inSea=()=>cur.c===0&&S.x<seaX(S.y)-10;
 const dm={t:0,b:0,splash:false,r2:false,done:false},rnd=Math.random;
 function fxEl(cls,x,y,css=''){const d=document.createElement('div');d.className='fxe '+cls;d.style.cssText=`left:${x}px;top:${y}px;${css}`;(cls==='ring'?world:hp).appendChild(d);d.addEventListener('animationend',()=>d.remove());return d}
@@ -1180,6 +1180,14 @@ function hudPlace(hr){const vis=b=>b&&b.style.display&&b.style.display!=='none';
  let x=hr.left+hr.width/2,y=hr.top-12;
  if(el&&el.isConnected){const r=el.getBoundingClientRect(),cx=r.left+r.width/2;if(r.width&&cx>50&&cx<innerWidth-50&&r.top>70&&r.top<innerHeight-30){x=cx;y=r.top-10}else{x=innerWidth/2;y=innerHeight-24}}
  hudEl.style.setProperty('left',x+'px','important');hudEl.style.setProperty('top',y+'px','important')}
+</script><script>
+(function(){if(!matchMedia('(pointer:coarse)').matches)return;const de=document.documentElement;
+ const isFull=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ function goFull(){if(isFull())return;const rf=de.requestFullscreen||de.webkitRequestFullscreen;if(!rf)return;
+  try{const p=rf.call(de,{navigationUI:'hide'});const lk=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
+   if(p&&p.then)p.then(lk).catch(()=>{});else lk()}catch(e){}}
+ ['pointerup','touchend','click'].forEach(ev=>addEventListener(ev,goFull,{capture:true,passive:true}));
+})();
 </script>
 </body>
 </html>
