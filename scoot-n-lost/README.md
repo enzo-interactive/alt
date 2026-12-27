@@ -115,3 +115,5 @@ Les commandes viennent de `base-commandes.zip` (copie dans `tools/base-commandes
 - v13 : fond sonore = tourterelle (boucle sans coupure), plus de musique de menu, écran d’aide supprimé, mobile = même rendu que PC (perspective 48°).
 
 v14 : plein écran auto au 1er toucher (Android ; iPhone = « Sur l'écran d'accueil »), raccords de route/mer recouverts de 2 px, route en miroir une zone sur deux (plus de saut de lignes).
+
+v15 : will-change/fond du monde retirés ; liens de diagnostic ?t=1 (sans grain/vignette), ?t=2 (sans backface/levée des sprites), ?t=3 (sans inclinaison 3D).

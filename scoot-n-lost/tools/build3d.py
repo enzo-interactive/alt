@@ -356,5 +356,14 @@ rep("rd.style.left=(c?0:SEA_W)+'px';rd.style.width=(W-(c?0:SEA_W))+'px'","rd.sty
 rep("for(let i=0;i<Math.ceil(W/ROAD.tile);i++){const t=document.createElement('div');t.className='tile'+(ROAD.src?' has':'');t.style.cssText=`width:${ROAD.tile}px;height:${ROAD.h}px`;t.innerHTML=ROAD.src?`<img src=\"${ROAD.src}\" alt=\"\">`:'route';rd.appendChild(t)}","for(let i=0;i<Math.ceil((W+4)/ROAD.tile);i++){const t=document.createElement('div');t.className='tile'+(ROAD.src?' has':'');t.style.cssText=`width:${ROAD.tile}px;height:${ROAD.h}px`;t.innerHTML=ROAD.src?`<img src=\"${ROAD.src}\" alt=\"\">`:'route';if(((c%2+2)+i)%2)t.firstChild.style.transform='scaleX(-1)';rd.appendChild(t)}")
 rep("l.style.cssText=`left:${SEA_W-e.xm*s}px;top:0;height:${H}px`;host.appendChild(l)}","l.style.cssText=`left:${SEA_W-e.xm*s}px;top:-2px;height:${H+4}px`;host.appendChild(l)}") if "l.style.cssText=`left:${SEA_W-e.xm*s}px;top:0;height:${H}px`;host.appendChild(l)}" in s else None
 
+# ===== v15 : durcissement GPU + interrupteurs de diagnostic (?t=1/2/3) =====
+DIAG=r"""<style id="v15">#world{will-change:auto!important;box-shadow:none!important;background:transparent!important}</style>
+<script>(function(){const t=(location.search.match(/[?&]t=(\d)/)||[])[1];if(!t)return;const st=document.createElement('style');
+if(t==='1')st.textContent='body::after{display:none!important}#view::before,#view::after{display:none!important}';
+if(t==='2')st.textContent='.prop,.car,.hu,#body,#hero{backface-visibility:visible!important}.prop,.car,.hu,#body{translate:none!important}';
+if(t==='3')window.FLAT3=1;
+document.head.appendChild(st)})();</script></head>"""
+rep('</head>',DIAG)
+
 open(OUT,'w',encoding='utf8').write(s)
 print('ok',len(s))
