@@ -106,3 +106,6 @@ Les commandes viennent de `base-commandes.zip` (copie dans `tools/base-commandes
 - v10 stabilité GPU : plus de will-change sur le monde, sprites et personnage décollés du sol de 4 px, calques posés au sol espacés de plus de 1 px (fin des découpes de polygones et du z-fighting sur la maison et la mer).
 
 - Insultes censurées (%*=?). Vomi de la cigarette : vert clair jaune (jet et taches). Icônes des cases : proportions préservées.
+
+- v11 bulles : textures du kit (petite pour les textes très courts, large sinon), texte découpé en pages, petit A en bas à gauche pour continuer.
+- v12 mobile : commandes plus petites, perspective plus douce (40°), plus de dégradés en bandes (grain de dithering), texte non agrandi par le navigateur.

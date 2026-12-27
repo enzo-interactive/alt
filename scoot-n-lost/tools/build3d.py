@@ -17,7 +17,7 @@ rep('</head>','<style id="css3d">'+CSS3D+'</style></head>')
 
 # ---------- globals 3D + projections ----------
 rep("function setTarget(e,ping_){const r=world.getBoundingClientRect();S.tx=Math.max(40,Math.min(W-40,(e.clientX-r.left)/VS));S.ty=Math.max(110,Math.min(H-20,(e.clientY-r.top)/VS));",
-"""const QS=new URLSearchParams(location.search),TILT0=+(QS.get('tilt')||48),PERS=+(QS.get('pers')||1700);let TILTU=+(new URLSearchParams(location.search).get('tilt')||48),CAMYs=null,CAMXl=0,CAMYl=0,TILT=TILT0,CAMX=800,CAMY=560,PXs=0,PYs=0,HPY=560;
+"""const QS=new URLSearchParams(location.search),CO_=matchMedia('(pointer:coarse)').matches,TILT0=+(QS.get('tilt')||(CO_?40:48)),PERS=+(QS.get('pers')||(CO_?2300:1700));let TILTU=+(new URLSearchParams(location.search).get('tilt')||(CO_?40:48)),CAMYs=null,CAMXl=0,CAMYl=0,TILT=TILT0,CAMX=800,CAMY=560,PXs=0,PYs=0,HPY=560;
 /* écran -> sol (inverse de la projection) et sol+hauteur -> écran */
 function unproject(sx,sy){const dx=sx-PXs,dy=sy-PYs,t=TILT*Math.PI/180,sn=Math.sin(t),cs=Math.cos(t);const v=dy*PERS/(PERS*cs+dy*sn),u=dx*(PERS-v*sn)/PERS;return[CAMX+u/VS,CAMY+v/VS]}
 function projectPt(x,y,h){const t=TILT*Math.PI/180,u=(x-CAMX)*VS,v=(y-CAMY)*VS,z=v*Math.sin(t),k=PERS/(PERS-z);return[PXs+u*k,PYs+(v*Math.cos(t)-(h||0)*VS)*k]}
@@ -127,7 +127,7 @@ s=s[:i0]+NEW+s[i1:]
 BC=os.path.join(HERE,'base-commandes')
 _bi=open(os.path.join(BC,'index.html'),encoding='utf8').read()
 MARK=_bi[_bi.index('<div id="joystick"'):_bi.index('<div id="terminal"')]
-CMDJS=open(os.path.join(BC,'commandes.js'),encoding='utf8').read().replace("const jeu = $('jeu');","const jeu = $('view');")
+CMDJS=open(os.path.join(BC,'commandes.js'),encoding='utf8').read().replace("const jeu = $('jeu');","const jeu = $('view');").replace("const COURSE = 31;","const KS = matchMedia('(pointer:coarse)').matches ? .7 : 1, COURSE = 31;").replace("(e.clientX - ox) / COURSE, y = (e.clientY - oy) / COURSE","(e.clientX - ox) / (COURSE * KS), y = (e.clientY - oy) / (COURSE * KS)")
 assert "$('view')" in CMDJS
 rep('<div id="hud">',MARK+'<script>'+CMDJS+'</script>\n<div id="hud">')
 # plus de déplacement au clic/toucher : le joystick (gauche) suffit
@@ -260,6 +260,74 @@ def _ff(fam,w,f):
 FONTCSS=_ff('Ubuntu Mono',400,'ubuntu-mono-latin-400-normal.woff2')+_ff('Ubuntu Mono',700,'ubuntu-mono-latin-700-normal.woff2')+_ff('VT323',400,'vt323-latin-400-normal.woff2')
 rep('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ubuntu-mono/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/vt323/400.css">','<style id="fonts">'+FONTCSS+'</style>')
 assert 'jsdelivr' not in s
+
+# ===== v11 : bulles (textures du kit) avec pages et « A » pour continuer =====
+def _b64(p): return base64.b64encode(open(p,'rb').read()).decode()
+BUB_S=_b64(os.path.join(HERE,'bulles','bulle-petite.png'));BUB_W=_b64(os.path.join(HERE,'bulles','bulle-large.png'));NOISE=_b64(os.path.join(HERE,'bulles','grain.png'))
+import re as _re
+def _sub(name,pat,newtxt,flags=_re.S):
+    global s
+    m=_re.search(pat,s,flags);assert m,name
+    s=s[:m.start()]+newtxt+s[m.end():]
+_sub('say',r"function say\(e,text,ms=2200\)\{.*?\n",r"""function say(e,text,ms=2200,kind){if(e.bub)e.bub.el.remove();const k=kind||bubKind(text),el=document.createElement('div');el.className='sb '+k;el.style.setProperty('--bw',BW()+'px');
+ el.innerHTML='<div class="bt"><div class="bi"></div></div><i class="ba"></i>';el.querySelector('.bi').textContent=text;bubsEl.appendChild(el);e.bub={el,t:ms/1000};if(!BUBS.includes(e))BUBS.push(e)}
+const BW=()=>matchMedia('(pointer:coarse)').matches||innerHeight<520?270:320;
+const bubKind=t=>t.replace(/[\s.…]/g,'').length<=3&&t.length<=8||t.replace(/\s/g,'').length<=6?'s':'w';
+function bubPages(t,k){if(k==='s')return[t];const m=document.createElement('div');m.className='sb meas w';m.style.setProperty('--bw',BW()+'px');m.innerHTML='<div class="bt"><div class="bi"></div></div>';document.body.appendChild(m);const bi=m.querySelector('.bi');
+ const run=()=>{const lh=parseFloat(getComputedStyle(bi).lineHeight)||18,out=[];let cur='';for(const w of t.split(' ')){const test=cur?cur+' '+w:w;bi.textContent=test;if(bi.getBoundingClientRect().height>lh*3+2&&cur){out.push(cur);cur=w}else cur=test}if(cur)out.push(cur);return out};
+ let o=run();if(o.length>1){m.classList.add('paged');o=run()}m.remove();return o}
+""")
+_sub('typeBub',r"function typeBub\(e\)\{.*?\n",r"""function typeBub(e){const el=e.bub.el.querySelector('.bi'),full=el.textContent;el.innerHTML='<span></span><span style="visibility:hidden"></span>';el.children[1].textContent=full;TYP.push({el,full,c:0})}
+""")
+_sub('nextLine',r"function nextLine\(\)\{clearBubs\(\).*?TALK\.t=1\.3\+txt\.length\*\.045\}\n",r"""function nextLine(){
+ if(TYP.some(y=>y.el.isConnected&&y.c<y.full.length)){TYP.forEach(y=>y.c=1e9);updTyp(0);return}
+ if(TALK.pgs&&TALK.pg<TALK.pgs.length-1){TALK.pg++;talkShow();return}
+ clearBubs();TALK.i++;if(TALK.i>=TALK.q.length){const cb=TALK.cb;TALK.cb=null;TALK.pgs=null;state='play';cb&&cb();return}
+ const[w,txt]=TALK.q[TALK.i];const ws=who(w);TALK.ws=ws;TALK.cx=ws.reduce((s,e)=>s+e.x,0)/ws.length;TALK.kind=bubKind(txt);TALK.pgs=bubPages(txt,TALK.kind);TALK.pg=0;talkShow();TALK.t=1.3+txt.length*.045}
+function talkShow(){const tx=TALK.pgs[TALK.pg],more=TALK.pg<TALK.pgs.length-1;TALK.ws.forEach(e=>{say(e,tx,9e5,TALK.kind);const el=e.bub.el;el.classList.add('long');if(TALK.pgs.length>1)el.classList.add('paged');if(TALK.pg>0)el.classList.add('nopop');if(more)el.classList.add('more');typeBub(e)})}
+""")
+rep("{const pr=projectPt(e.x,e.y,(e.h||104)+10-(e.dy||0));b.el.style.left=pr[0]+'px';b.el.style.top=pr[1]+'px'}","{const pr=projectPt(e.x,e.y,(e.h||104)+10-(e.dy||0)),bw=b.el.offsetWidth||0,bh=b.el.offsetHeight||0,tx=b.el.classList.contains('s')?.208:.085;b.el.style.left=Math.max(bw*tx+6,Math.min(innerWidth-bw*(1-tx)-6,pr[0]))+'px';b.el.style.top=Math.max(bh+6,pr[1])+'px'}")
+BUBCSS=f"""
+.sb{{--bw:320px;--fs:16px;--tx:-8.5%;position:absolute;pointer-events:none;box-sizing:border-box;width:var(--bw);aspect-ratio:1877/668;background:url(data:image/png;base64,{BUB_W}) 0 0/100% 100% no-repeat;border:0;border-radius:0;padding:0;max-width:none;color:#37161f;font:700 var(--fs)/1.2 Univers,'Univers LT Std','Univers Next Pro','Univers 55','Helvetica Neue',Helvetica,Arial,sans-serif;text-align:center;transform:translate(var(--tx),-100%);transform-origin:8.5% 100%;animation:sbpop2 .18s ease-out}}
+.sb::before,.sb::after{{content:none!important}}
+.sb,.sb.long{{font-size:var(--fs)!important;border-width:0!important;border-radius:0!important;padding:0!important;max-width:none!important}}
+.sb.s{{--tx:-20.8%;width:calc(var(--bw)*.409);aspect-ratio:768/668;background-image:url(data:image/png;base64,{BUB_S});transform-origin:20.8% 100%}}
+.sb.nopop{{animation:none}}
+.sb .bt{{position:absolute;left:5%;right:5%;top:5%;height:70%;display:flex;align-items:center;justify-content:center;overflow:hidden}}
+.sb.s .bt{{left:8%;right:8%}}
+.sb.s .bi{{font-size:calc(var(--fs)*1.5)}}
+.sb .bi{{width:100%;overflow-wrap:break-word}}
+.sb.paged .bt{{left:13%}}
+.sb .ba{{display:none;position:absolute;left:3.6%;bottom:24%;width:calc(var(--bw)*.078);aspect-ratio:74/82;background:url("data:image/svg+xml;utf8,{_svg('A')}") center/contain no-repeat;animation:bapulse 1s ease-in-out infinite}}
+.sb.more .ba{{display:block}}
+.sb.meas{{position:fixed;left:-9999px;top:0;visibility:hidden;animation:none;transform:none}}
+.sb.meas .bt{{position:static;height:auto;display:block;overflow:visible;width:calc(var(--bw)*.9)}}
+.sb.meas.paged .bt{{width:calc(var(--bw)*.82)}}
+@keyframes sbpop2{{from{{transform:translate(var(--tx),-100%) scale(.3)}}70%{{transform:translate(var(--tx),-100%) scale(1.07)}}to{{transform:translate(var(--tx),-100%) scale(1)}}}}
+@keyframes bapulse{{50%{{transform:translateY(2px) scale(.92)}}}}
+@media(pointer:coarse),(max-height:520px){{.sb{{--fs:13px}}}}
+"""
+rep('</head>','<style id="cssBub">'+BUBCSS+'</style></head>')
+
+# ===== v12 : mobile propre (commandes plus petites, perspective douce, plus de bandes) =====
+MOBCSS=f"""
+html{{-webkit-text-size-adjust:100%;text-size-adjust:100%}}
+@media(pointer:coarse){{
+ html,body{{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}}
+ #view::after{{display:none}}
+ #view::before{{background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 64%,rgba(7,3,5,.38) 100%)}}
+ body::after{{display:block!important;content:'';position:fixed;inset:0;z-index:100000;pointer-events:none;opacity:.07;background:url(data:image/png;base64,{NOISE});background-size:96px 96px}}
+ #joystick{{width:108px!important;left:calc(14px + env(safe-area-inset-left,0px))!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}}
+ #boutons{{width:100px!important;height:120px!important;right:calc(14px + env(safe-area-inset-right,0px))!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}}
+ #btnA{{width:50px!important;top:22px!important}}#btnB{{width:49px!important}}#btnR{{width:41px!important}}
+ #cases{{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;gap:8px!important}}
+ .case,.case svg{{width:40px!important;height:40px!important}}.case .obj{{inset:5px!important}}
+ #cmenu button{{width:44px;height:48px}}
+ body #hud button:not(#again)::before{{width:46px!important;height:50px!important}}
+ .touche{{display:none!important}}
+}}
+"""
+rep('</head>','<style id="cssMob">'+MOBCSS+'</style></head>')
 
 open(OUT,'w',encoding='utf8').write(s)
 print('ok',len(s))

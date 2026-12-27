@@ -1,5 +1,5 @@
 {const wv=view.clientWidth,hv=view.clientHeight;PXs=wv/2;PYs=hv*.66;
-  TILTU=Math.max(34,Math.min(62,TILTU+Commandes.regardY*57));const tt=inRoom?0:TILTU;if(inRoom!==window._ir){window._ir=inRoom;TILT=tt;CAMYs=null}TILT+=(tt-TILT)*Math.min(1,dt*6);if(Math.abs(tt-TILT)<.05)TILT=tt;
+  TILTU=Math.max(COARSE?30:34,Math.min(COARSE?50:62,TILTU+Commandes.regardY*57));const tt=inRoom?0:TILTU;if(inRoom!==window._ir){window._ir=inRoom;TILT=tt;CAMYs=null}TILT+=(tt-TILT)*Math.min(1,dt*6);if(Math.abs(tt-TILT)<.05)TILT=tt;
   world.style.transformStyle=TILT>.01?'preserve-3d':'flat';view.classList.toggle('flat3',TILT<.5);
   if(inRoom){CAMX=(ROOM.x0+ROOM.x1)/2;CAMY=(ROOM.y0+ROOM.y1)/2+25;PYs=hv/2}
   else{const lx=S.vx*.22,ly=S.vy*.16;if(CAMYs===null||Math.abs(CAMYs-S.y)>420){CAMYs=S.y;CAMXl=0}CAMXl+=(lx-CAMXl)*Math.min(1,dt*4);CAMYl+=(ly-CAMYl)*Math.min(1,dt*4);CAMYs+=(S.y-CAMYs)*Math.min(1,dt*9);
