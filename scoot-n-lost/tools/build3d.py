@@ -239,8 +239,8 @@ body #inv{display:none!important}
 .case{position:relative;width:57px;height:57px;padding:0;margin:0;border:0;background:none;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .case svg{display:block;width:57px;height:57px}
 .case[aria-pressed=true] rect{stroke:#fff}
-.case .obj{position:absolute;inset:0;pointer-events:none}
-.case .obj img{position:absolute;inset:7px;width:43px;height:43px;object-fit:contain;pointer-events:none}
+.case .obj{position:absolute;inset:7px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.case .obj img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;flex:none;object-fit:contain;aspect-ratio:auto;pointer-events:none}
 .case.pop{animation:slotpop .35s ease-out}.case.mix{animation:slotwig .5s linear}
 @media(max-width:640px){#cases{bottom:calc(218px + env(safe-area-inset-bottom,0px))}}
 #cmenu{position:fixed;z-index:100002;display:flex;gap:8px;transform:translateX(-50%)}

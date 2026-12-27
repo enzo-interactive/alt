@@ -167,7 +167,7 @@ body #hud #opt2::before,body #hud #opt8::before{content:'[F]'}body #hud #again::
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute"><symbol id="redn" viewBox="0 0 119.26 126.8"><path fill="#a52334" d="M11.51,31.4c0-.41,0-11.73-.62-18.93h29.22l.82,15.64c2.88-4.73,11.11-18.11,33.75-18.11,20.37,0,29.02,12.35,31.69,19.55,2.26,6.38,2.88,11.73,2.88,31.07v56.18h-31.07V52.19c0-4.32,0-8.03-1.65-11.32-2.26-4.53-7-8.85-14.82-8.85-6.59,0-12.55,3.09-15.85,8.03-1.85,2.68-3.7,7.82-3.7,15.85v60.91H11.51V31.4Z"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute"><symbol id="redn" viewBox="0 0 119.26 126.8"><path fill="#a52334" d="M11.51,31.4c0-.41,0-11.73-.62-18.93h29.22l.82,15.64c2.88-4.73,11.11-18.11,33.75-18.11,20.37,0,29.02,12.35,31.69,19.55,2.26,6.38,2.88,11.73,2.88,31.07v56.18h-31.07V52.19c0-4.32,0-8.03-1.65-11.32-2.26-4.53-7-8.85-14.82-8.85-6.59,0-12.55,3.09-15.85,8.03-1.85,2.68-3.7,7.82-3.7,15.85v60.91H11.51V31.4Z"/></symbol><symbol id="vomn" viewBox="0 0 119.26 126.8"><path fill="#d6e46c" d="M11.51,31.4c0-.41,0-11.73-.62-18.93h29.22l.82,15.64c2.88-4.73,11.11-18.11,33.75-18.11,20.37,0,29.02,12.35,31.69,19.55,2.26,6.38,2.88,11.73,2.88,31.07v56.18h-31.07V52.19c0-4.32,0-8.03-1.65-11.32-2.26-4.53-7-8.85-14.82-8.85-6.59,0-12.55,3.09-15.85,8.03-1.85,2.68-3.7,7.82-3.7,15.85v60.91H11.51V31.4Z"/></symbol></svg>
 <div id="fl"></div><div id="fade"></div>
 <div id="view"><div id="world">
  <div id="bang"></div><div id="ping"></div>
@@ -353,7 +353,7 @@ function emit(h,k=1){const e=edgePt(h),p={gx:e.sx,gy:h.y+(Math.random()-.5)*8,z:
  p.el=mk('pt',fx);p.el.style.width=p.s+'px';p.el.style.height=p.s*1.063+'px';p.el.style.margin=`${-p.s*.53}px 0 0 ${-p.s/2}px`;
  p.el.innerHTML='<svg viewBox="0 0 119.26 126.8"><use href="#redn"/></svg>';parts.push(p)}
 function stain(p){const d=mk('st',splat),s=p.s*(.9+Math.random()*.6);d.style.cssText=`width:${s}px;height:${s*1.063}px;margin:${-s*.53}px 0 0 ${-s/2}px;transform:translate(${p.gx}px,${p.gy}px) rotate(${p.rot}rad)`;
- if(p.tex){d.style.height=s*p.ar+'px';d.style.margin=`${-s*p.ar/2}px 0 0 ${-s/2}px`;d.innerHTML=`<img src="${TEXR(p.tex)}" style="width:100%;height:100%;display:block" alt="">`}else d.innerHTML='<svg viewBox="0 0 119.26 126.8"><use href="#redn"/></svg>';stains.push(d);if(stains.length>500)stains.shift().remove()}
+ if(p.tex){d.style.height=s*p.ar+'px';d.style.margin=`${-s*p.ar/2}px 0 0 ${-s/2}px`;d.innerHTML=`<img src="${TEXR(p.tex)}" style="width:100%;height:100%;display:block" alt="">`}else d.innerHTML='<svg viewBox="0 0 119.26 126.8"><use href="#'+(p.puke?'vomn':'redn')+'"/></svg>';stains.push(d);if(stains.length>500)stains.shift().remove()}
 function reset(){inRoom=false;sfx.stop();over.style.display='none';over.style.opacity=0;overOn=false;hero.style.opacity='';fade.style.transition='';fade.style.opacity=0;document.querySelectorAll('.cigw,.ember').forEach(e=>e.remove());cigEl=emberEl=null;hero.style.clipPath='';shadow.style.display='';world.querySelectorAll('.fxe').forEach(e=>e.remove());flash.style.display='none';gs.fall=undefined;document.querySelectorAll('.guntmp').forEach(e=>{if(e===gunEl)gunEl=null;e.remove()});if(!inv.slots.includes('fusil'))GUN_TAKEN=false;if(!GUN_TAKEN&&!gunEl&&cur.c===HOME.c&&cur.r===HOME.r)buildScreen();if(gunEl){gunEl.style.left=GUN.x+'px';gunEl.style.top=GUN.y+'px';gunEl.style.transform='';gunEl.style.zIndex=GUN.y}AU.music.playbackRate=1;if(radioEl){radioEl.style.transform='';radioEl.style.left=RADIO.x+'px';radioEl.style.top=RADIO.y+'px';radioEl.style.zIndex=RADIO.y}halves.splice(0).forEach(h=>h.el.remove());parts.splice(0).forEach(p=>p.el.remove());stains.splice(0).forEach(d=>d.remove());
  car.style.display='none';bang.style.display='none';hero.style.display='';S.x=800;S.y=560;S.tx=null;S.face=1;S.freeze=0;S.shake=0;
  HV.on=false;HV.gun=null;endo.style.display='none';endo.style.opacity=0;HIST.length=0;buildScreen();ZONES.forEach(z=>z.t=0);state='play';again.style.display='none';msg.textContent='Flèches / WASD ou touche l’écran · G zones · M son · R rejouer'}
@@ -440,8 +440,8 @@ const bindSlot=(el,i)=>el.addEventListener('pointerdown',e=>{if(!['cigarette','f
 function smoke(){state='smoke';Object.assign(sm,{t:0,puff:0,len:46,bout:-1,acc:0,dropped:false,burst:false});S.tx=null;for(const k in keys)keys[k]=0;S.face=1;
  cigEl=document.createElement('img');cigEl.className='cigw';cigEl.src=TEX('cigarette');world.appendChild(cigEl);}
 function fxSmoke(x,y){const n=['effet_fumer','effet_fumer_2','effet_fumer_3','effet_fumer_4'][Math.floor(Math.random()*4)],d=fxEl('wisp',x,y,`--dx:${(Math.random()-.3)*60}px;--r:${(Math.random()-.5)*50}deg;--h:${36+Math.random()*34}px`);d.innerHTML=`<img src="${TEX(n)}" alt="">`}
-function spit(n){for(let j=0;j<n;j++){const p={gx:S.x+34,gy:S.y+(Math.random()-.5)*10,z:58+Math.random()*10,s:12+Math.random()*14,rot:Math.random()*6,vr:(Math.random()-.5)*14,vz:120+Math.random()*280,vx:260+Math.random()*320,vy:(Math.random()-.5)*60};
- p.el=mk('pt',fx);p.el.style.width=p.s+'px';p.el.style.height=p.s*1.063+'px';p.el.style.margin=`${-p.s*.53}px 0 0 ${-p.s/2}px`;p.el.innerHTML='<svg viewBox="0 0 119.26 126.8"><use href="#redn"/></svg>';parts.push(p)}}
+function spit(n){for(let j=0;j<n;j++){const p={gx:S.x+34,gy:S.y+(Math.random()-.5)*10,z:58+Math.random()*10,s:12+Math.random()*14,rot:Math.random()*6,vr:(Math.random()-.5)*14,vz:120+Math.random()*280,vx:260+Math.random()*320,vy:(Math.random()-.5)*60,puke:1};
+ p.el=mk('pt',fx);p.el.style.width=p.s+'px';p.el.style.height=p.s*1.063+'px';p.el.style.margin=`${-p.s*.53}px 0 0 ${-p.s/2}px`;p.el.innerHTML='<svg viewBox="0 0 119.26 126.8"><use href="#vomn"/></svg>';parts.push(p)}}
 bang.innerHTML=`<img src="${TEX('attantions_sigle')}" alt="">`;
 /* ===== MAISON (écran du bas au centre) : « Entrer » = fondu dans le vide (la salle viendra plus tard) ===== */
 const HOUSE={x:529,y:654,r:230},en={t:0,x0:0,y0:0,in:false,out:false},opt4=document.createElement('button');opt4.id='opt4';opt4.textContent='Entrer'+HK('E');hudEl.insertBefore(opt4,document.getElementById('again'));
@@ -499,8 +499,8 @@ function nextLine(){clearBubs();TALK.i++;if(TALK.i>=TALK.q.length){const cb=TALK
  const[w,txt]=TALK.q[TALK.i];const ws=who(w);TALK.cx=ws.reduce((s,e)=>s+e.x,0)/ws.length;ws.forEach(e=>{say(e,txt,9e5);e.bub.el.classList.add('long');typeBub(e)});TALK.t=1.3+txt.length*.045}
 function startTalk(lines,cb){state='talk';S.tx=null;for(const k in keys)keys[k]=0;TALK.q=lines;TALK.i=-1;TALK.cb=cb;nextLine()}
 const DLG1=[['N','VOUS ÊTES LÀ ?'],['R','Chut ! On s’est cachés. On a eu peur de ce qu’on a vu dehors…'],['N','Quoi ?'],['R','Une masse noire, inhumaine, derrière la maison…'],['N','…'],
- ['N','Bande de cons, c’est moi ! Je suis allé pisser, parce que le designer qui a fait cette maison n’a pas pensé à installer des chiottes !'],
- ['N','Puis nous sommes de putains de lettres… De quels humains tu parles ?'],['ALL','…'],['R','…νι, on ne sait plus où il est. Comme la voiture.']],
+ ['N','Bande de %*=?, c’est moi ! Je suis allé pisser, parce que le designer qui a fait cette maison n’a pas pensé à installer des chiottes !'],
+ ['N','Puis nous sommes de %*=? de lettres… De quels humains tu parles ?'],['ALL','…'],['R','…νι, on ne sait plus où il est. Comme la voiture.']],
  DLG2=[['N','Bon, il faut rentrer. J’ai toutes mes affaires.'],['N','Faisons de l’autostop.']];
 const toHitch=()=>{Q.stage='hitch';HIST.length=0};
 function nearGroup(){let m=1e9;for(const n of NPCS)m=Math.min(m,Math.hypot(n.x-S.x,(n.y-S.y)*1.4));return m}
