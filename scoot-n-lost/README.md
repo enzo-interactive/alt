@@ -102,3 +102,5 @@ Les commandes viennent de `base-commandes.zip` (copie dans `tools/base-commandes
 - Fins : plus de « page X ». Compteur de points en grand (seul : 272, en groupe : 722), puis « retour au menu système ». Un toucher passe l’animation.
 
 - Inventaire : les 4 cases du kit base-commandes (touches 1 à 4, toucher une case). Case pleine : menu A (utiliser / mettre en main) et B (fabriquer). Réglage du son retiré du menu pause. Polices Ubuntu Mono et VT323 intégrées au fichier.
+
+- v10 stabilité GPU : plus de will-change sur le monde, sprites et personnage décollés du sol de 4 px, calques posés au sol espacés de plus de 1 px (fin des découpes de polygones et du z-fighting sur la maison et la mer).

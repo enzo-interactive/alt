@@ -176,7 +176,7 @@ body #hud #opt2::before,body #hud #opt8::before{content:'[F]'}body #hud #again::
 .half{transform-style:preserve-3d}
 .hu{position:absolute;inset:0;transform-origin:50% 100%;rotate:1 0 0 calc(var(--tilt)*-1)}
 /* plan « vertical » passant par les pieds du n : accueille « ! », fusil, flash, fumée, radio qui lévite… */
-#hp{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;rotate:1 0 0 calc(var(--tilt)*-1);transform:translateZ(1.5px);transform-style:preserve-3d}
+#hp{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;rotate:1 0 0 calc(var(--tilt)*-1);transform:translateZ(4px);transform-style:preserve-3d}
 #hp .prop{rotate:none}
 /* bulles de texte : à l'écran, ancrées sur la position projetée du personnage */
 #bubs{position:fixed;inset:0;pointer-events:none;z-index:100005;overflow:hidden}
@@ -184,19 +184,18 @@ body #hud #opt2::before,body #hud #opt8::before{content:'[F]'}body #hud #again::
 #view::after{content:'';position:absolute;left:0;right:0;top:0;height:26%;pointer-events:none;background:linear-gradient(#29131a 0%,rgba(41,19,26,.75) 30%,rgba(41,19,26,0) 100%)}
 #view.flat3::after{display:none}
 /* calques posés sur le sol : ordre fixe (chemins < mer < route < taches de sang), sans z-fighting */
-.prop[data-t=chemin]{translate:0 0 .1px}
-.sea{translate:0 0 .2px}
-.sealim{translate:0 0 .25px}
-#road{translate:0 0 .3px}
-#splat{translate:0 0 .5px}
+.prop[data-t=chemin]{translate:0 0 .6px}
+.sea{translate:0 0 1.2px}
+.sealim{translate:0 0 1.6px}
+#road{translate:0 0 2px}
+#splat{translate:0 0 2.4px}
 .prop{transition:opacity .25s}
 .prop.occl{opacity:.38!important}
 
 /* v3 */
 .lay{position:absolute;transform-style:preserve-3d}
 .prop,.car,#hero,#hp{backface-visibility:hidden;-webkit-backface-visibility:hidden}
-#world{will-change:transform}
-.gsh{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(235,231,218,.15),rgba(235,231,218,.05) 60%,rgba(235,231,218,0));pointer-events:none;translate:0 0 .12px}
+.gsh{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(235,231,218,.15),rgba(235,231,218,.05) 60%,rgba(235,231,218,0));pointer-events:none;translate:0 0 .9px}
 #mini{display:none!important}
 body #inv{left:auto!important;right:calc(14px + env(safe-area-inset-right,0px))!important;flex-direction:row-reverse}
 body #hud button::before{content:'[A]'}
@@ -221,6 +220,10 @@ body #hud button::before,body #hud #opt2::before,body #hud #opt8::before{content
 body #hud #again::before{content:'[R]'}
 @media(pointer:coarse){body::after{display:none}}
 body #hud #optT::before{content:'[A]'}
+
+/* v10 : aucun plan debout ne touche le sol (pas de découpe de polygones, pas de z-fighting sur carte graphique) */
+.prop:not([data-t=chemin]):not(#hp .prop),.car{translate:0 0 4px}
+#body,.hu{translate:0 0 4px}
 </style><style id="cssBtn">
 body #hud button:not(#again){display:flex;flex-direction:column;align-items:center;gap:0;background:none!important;border:0!important;box-shadow:none!important;padding:0 6px!important;min-width:0;font:0/0 'VT323',monospace!important;color:transparent;text-shadow:0 1px 0 #000,0 0 8px #000}
 body #hud button:not(#again)::before{content:''!important;display:block;width:62px;height:68px;margin:0;padding:0;background:url("data:image/svg+xml;utf8,%3Csvg aria-hidden=%22true%22 xmlns=%22http://www.w3.org/2000/svg%22 width=%2273%22 height=%2282%22 viewBox=%220 0 73 82%22 fill=%22none%22%3E%0A%3Cdefs%3E%3CradialGradient id=%22B-bord%22 cy=%22.4792%22%3E%3Cstop offset=%22.95%22 stop-color=%22%2300BF4F%22/%3E%3Cstop offset=%221%22 stop-color=%22%23005F27%22/%3E%3C/radialGradient%3E%3CradialGradient id=%22B-face%22%3E%3Cstop offset=%22.85%22 stop-color=%22%233FCF7B%22/%3E%3Cstop offset=%22.95%22 stop-color=%22%233FCF7B%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%0A%3Cg id=%22bouton-B%22%3E%3Cpath id=%22B-socle%22 fill=%22%23005F27%22 d=%22M0 38.68V44.868A36.5 37.132 0 0 0 73 44.868V38.68Z%22/%3E%3Cellipse id=%22B-contour%22 cx=%2236.5%22 rx=%2236.5%22 ry=%2237.132%22 cy=%2238.679%22 fill=%22url%28%23B-bord%29%22/%3E%3Cellipse id=%22B-dessus%22 cx=%2236.5%22 rx=%2236.5%22 ry=%2237.132%22 cy=%2237.132%22 fill=%22url%28%23B-face%29%22/%3E%3Cpath id=%22B-lettre-ombre%22 fill=%22%23005F27%22 fill-rule=%22evenodd%22 d=%22M19.737 23.765L19.737 54.936C19.737 55.3 20.14 55.71 20.497 55.71L30.991 55.675C33.029 55.667 35.489 55.041 37.017 52.476C38.545 49.908 38.059 43.754 37.017 41.387C36.317 39.801 35.086 39.004 34.344 38.652C33.979 38.478 33.987 38.32 34.348 38.068C34.831 37.732 35.508 37.105 36.04 36.022C36.968 34.134 36.873 27.899 35.819 25.923C34.766 23.946 32.629 22.991 30.546 22.991L20.493 22.991C20.136 22.991 19.733 23.401 19.733 23.765L19.737 23.765ZM26.63 27.679C27.181 27.679 28.421 27.799 29.086 28.58C29.926 29.57 30.059 33.899 28.953 34.846C28.09 35.585 27.101 35.747 26.63 35.747C26.504 35.747 26.25 35.488 26.25 35.361L26.25 28.066C26.25 27.938 26.504 27.679 26.63 27.679ZM26.763 40.888C27.44 40.888 29.006 41.132 29.839 42.331C30.903 43.862 31.078 48.415 29.793 49.544C28.736 50.469 27.307 50.492 26.763 50.492C26.637 50.492 26.383 50.233 26.383 50.105L26.383 41.279C26.383 41.151 26.637 40.892 26.763 40.892L26.763 40.888Z%22/%3E%3Cpath id=%22B-lettre-face%22 fill=%22%23008F3B%22 fill-rule=%22evenodd%22 d=%22M20.493 24.538C20.136 24.538 19.733 24.948 19.733 25.312L19.733 54.936C19.733 55.3 20.136 55.71 20.493 55.71L30.991 55.675C33.029 55.667 35.489 55.041 37.017 52.476C37.622 51.463 37.907 49.881 37.971 48.202C37.892 46.117 37.523 44.079 37.017 42.934C36.317 41.348 35.086 40.551 34.344 40.199C34.165 40.114 34.074 40.029 34.074 39.94L34.074 38.393C34.074 38.3 34.165 38.196 34.348 38.068C34.831 37.732 35.508 37.105 36.04 36.022C36.409 35.275 36.61 33.84 36.66 32.262C36.599 30.321 36.317 28.414 35.816 27.474C34.762 25.497 32.626 24.542 30.542 24.542L20.489 24.542L20.493 24.538ZM26.63 27.679C27.181 27.679 28.421 27.799 29.086 28.58C29.588 29.172 29.835 30.951 29.721 32.491C29.835 34.042 29.618 35.825 28.953 36.393C28.09 37.132 27.101 37.295 26.63 37.295C26.504 37.295 26.25 37.035 26.25 36.908L26.25 28.066C26.25 27.938 26.504 27.679 26.63 27.679ZM26.763 40.888C27.44 40.888 29.006 41.131 29.839 42.331C30.477 43.251 30.793 45.262 30.668 46.964C30.789 48.655 30.535 50.442 29.797 51.088C28.74 52.012 27.31 52.035 26.767 52.035C26.641 52.035 26.386 51.776 26.386 51.648L26.386 41.275C26.386 41.147 26.641 40.888 26.767 40.888L26.763 40.888Z%22/%3E%3C/g%3E%0A%3C/svg%3E") center/contain no-repeat!important;color:transparent!important}

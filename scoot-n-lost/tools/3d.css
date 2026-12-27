@@ -9,7 +9,7 @@
 .half{transform-style:preserve-3d}
 .hu{position:absolute;inset:0;transform-origin:50% 100%;rotate:1 0 0 calc(var(--tilt)*-1)}
 /* plan « vertical » passant par les pieds du n : accueille « ! », fusil, flash, fumée, radio qui lévite… */
-#hp{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;rotate:1 0 0 calc(var(--tilt)*-1);transform:translateZ(1.5px);transform-style:preserve-3d}
+#hp{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;rotate:1 0 0 calc(var(--tilt)*-1);transform:translateZ(4px);transform-style:preserve-3d}
 #hp .prop{rotate:none}
 /* bulles de texte : à l'écran, ancrées sur la position projetée du personnage */
 #bubs{position:fixed;inset:0;pointer-events:none;z-index:100005;overflow:hidden}
@@ -17,19 +17,18 @@
 #view::after{content:'';position:absolute;left:0;right:0;top:0;height:26%;pointer-events:none;background:linear-gradient(#29131a 0%,rgba(41,19,26,.75) 30%,rgba(41,19,26,0) 100%)}
 #view.flat3::after{display:none}
 /* calques posés sur le sol : ordre fixe (chemins < mer < route < taches de sang), sans z-fighting */
-.prop[data-t=chemin]{translate:0 0 .1px}
-.sea{translate:0 0 .2px}
-.sealim{translate:0 0 .25px}
-#road{translate:0 0 .3px}
-#splat{translate:0 0 .5px}
+.prop[data-t=chemin]{translate:0 0 .6px}
+.sea{translate:0 0 1.2px}
+.sealim{translate:0 0 1.6px}
+#road{translate:0 0 2px}
+#splat{translate:0 0 2.4px}
 .prop{transition:opacity .25s}
 .prop.occl{opacity:.38!important}
 
 /* v3 */
 .lay{position:absolute;transform-style:preserve-3d}
 .prop,.car,#hero,#hp{backface-visibility:hidden;-webkit-backface-visibility:hidden}
-#world{will-change:transform}
-.gsh{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(235,231,218,.15),rgba(235,231,218,.05) 60%,rgba(235,231,218,0));pointer-events:none;translate:0 0 .12px}
+.gsh{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(235,231,218,.15),rgba(235,231,218,.05) 60%,rgba(235,231,218,0));pointer-events:none;translate:0 0 .9px}
 #mini{display:none!important}
 body #inv{left:auto!important;right:calc(14px + env(safe-area-inset-right,0px))!important;flex-direction:row-reverse}
 body #hud button::before{content:'[A]'}
@@ -54,3 +53,7 @@ body #hud button::before,body #hud #opt2::before,body #hud #opt8::before{content
 body #hud #again::before{content:'[R]'}
 @media(pointer:coarse){body::after{display:none}}
 body #hud #optT::before{content:'[A]'}
+
+/* v10 : aucun plan debout ne touche le sol (pas de découpe de polygones, pas de z-fighting sur carte graphique) */
+.prop:not([data-t=chemin]):not(#hp .prop),.car{translate:0 0 4px}
+#body,.hu{translate:0 0 4px}
