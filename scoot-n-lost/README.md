@@ -111,3 +111,5 @@ Les commandes viennent de `base-commandes.zip` (copie dans `tools/base-commandes
 - v12 mobile : commandes plus petites, perspective plus douce (40°), plus de dégradés en bandes (grain de dithering), texte non agrandi par le navigateur.
 
 - Fin : après le compteur de points, la phrase « Aller à la page 34 » s’affiche.
+
+- v13 : fond sonore = tourterelle (boucle sans coupure), plus de musique de menu, écran d’aide supprimé, mobile = même rendu que PC (perspective 48°).

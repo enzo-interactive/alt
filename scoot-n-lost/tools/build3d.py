@@ -17,7 +17,7 @@ rep('</head>','<style id="css3d">'+CSS3D+'</style></head>')
 
 # ---------- globals 3D + projections ----------
 rep("function setTarget(e,ping_){const r=world.getBoundingClientRect();S.tx=Math.max(40,Math.min(W-40,(e.clientX-r.left)/VS));S.ty=Math.max(110,Math.min(H-20,(e.clientY-r.top)/VS));",
-"""const QS=new URLSearchParams(location.search),CO_=matchMedia('(pointer:coarse)').matches,TILT0=+(QS.get('tilt')||(CO_?40:48)),PERS=+(QS.get('pers')||(CO_?2300:1700));let TILTU=+(new URLSearchParams(location.search).get('tilt')||(CO_?40:48)),CAMYs=null,CAMXl=0,CAMYl=0,TILT=TILT0,CAMX=800,CAMY=560,PXs=0,PYs=0,HPY=560;
+"""const QS=new URLSearchParams(location.search),TILT0=+(QS.get('tilt')||48),PERS=+(QS.get('pers')||1700);let TILTU=+(new URLSearchParams(location.search).get('tilt')||48),CAMYs=null,CAMXl=0,CAMYl=0,TILT=TILT0,CAMX=800,CAMY=560,PXs=0,PYs=0,HPY=560;
 /* écran -> sol (inverse de la projection) et sol+hauteur -> écran */
 function unproject(sx,sy){const dx=sx-PXs,dy=sy-PYs,t=TILT*Math.PI/180,sn=Math.sin(t),cs=Math.cos(t);const v=dy*PERS/(PERS*cs+dy*sn),u=dx*(PERS-v*sn)/PERS;return[CAMX+u/VS,CAMY+v/VS]}
 function projectPt(x,y,h){const t=TILT*Math.PI/180,u=(x-CAMX)*VS,v=(y-CAMY)*VS,z=v*Math.sin(t),k=PERS/(PERS-z);return[PXs+u*k,PYs+(v*Math.cos(t)-(h||0)*VS)*k]}
@@ -315,8 +315,6 @@ MOBCSS=f"""
 html{{-webkit-text-size-adjust:100%;text-size-adjust:100%}}
 @media(pointer:coarse){{
  html,body{{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}}
- #view::after{{display:none}}
- #view::before{{background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 64%,rgba(7,3,5,.38) 100%)}}
  body::after{{display:block!important;content:'';position:fixed;inset:0;z-index:100000;pointer-events:none;opacity:.07;background:url(data:image/png;base64,{NOISE});background-size:96px 96px}}
  #joystick{{width:108px!important;left:calc(14px + env(safe-area-inset-left,0px))!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}}
  #boutons{{width:100px!important;height:120px!important;right:calc(14px + env(safe-area-inset-right,0px))!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}}
@@ -329,6 +327,17 @@ html{{-webkit-text-size-adjust:100%;text-size-adjust:100%}}
 }}
 """
 rep('</head>','<style id="cssMob">'+MOBCSS+'</style></head>')
+
+# ===== v13 : audio (fond = tourterelle), plus de son de menu, plus d'écran d'aide =====
+import re as _re2,base64 as _b
+_fond=_b.b64encode(open(os.path.join(HERE,'audio','fond.mp3'),'rb').read()).decode()
+s,_n=_re2.subn(r'"main":\s*"[^"]*"',lambda m:'"main": "'+_fond+'"',s,count=1);assert _n==1
+rep("AU.main.loop=true;AU.main.volume=.3;","AU.main.loop=true;AU.main.volume=.6;")
+rep("AU.main.volume=.3;if(started)","AU.main.volume=.6;if(started)")
+s=s.replace("AU.main.volume=.12","AU.main.volume=.24")
+rep("function menuOn(){try{AU.main.pause();AU.menu.loop=true;AU.menu.volume=.85;AU.menu.currentTime=0;AU.menu.play()}catch(e){}}","function menuOn(){try{AU.main.pause()}catch(e){}}")
+rep("(state==='title'||state==='tuto'?AU.menu:AU.main).play().catch(()=>{})","if(state!=='title'&&state!=='tuto')AU.main.play().catch(()=>{})")
+rep("function startGame(){if(state==='title'){state='tuto';title.innerHTML=TUTO;termTuto();try{sfx.start()}catch(e){}if(COARSE){try{const de=document.documentElement;(de.requestFullscreen?de.requestFullscreen({navigationUI:'hide'}):Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}return}if(state!=='tuto')return;","function startGame(){if(state==='title')state='tuto';if(state!=='tuto')return;")
 
 open(OUT,'w',encoding='utf8').write(s)
 print('ok',len(s))

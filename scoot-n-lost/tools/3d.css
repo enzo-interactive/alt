@@ -57,3 +57,5 @@ body #hud #optT::before{content:'[A]'}
 /* v10 : aucun plan debout ne touche le sol (pas de découpe de polygones, pas de z-fighting sur carte graphique) */
 .prop:not([data-t=chemin]):not(#hp .prop),.car{translate:0 0 4px}
 #body,.hu{translate:0 0 4px}
+
+#hero,.prop,.car,.hu,#body{-webkit-backface-visibility:hidden;backface-visibility:hidden}
